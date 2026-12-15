@@ -6,7 +6,7 @@
 <title>Hunter John — Diatom Classification Using Machine Learning</title>
 <meta name="description" content="My 2024 high school internship at the J. Craig Venter Institute: training a machine learning model to find and count diatoms in microscope images.">
 <meta name="author" content="Hunter John">
-<meta name="theme-color" content="#07141b">
+<meta name="theme-color" content="#000000">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hunter John — Diatom Classification Using Machine Learning">
@@ -14,7 +14,7 @@
 <meta property="og:image" content="images/diatoms.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307141b'/%3E%3Cellipse cx='16' cy='16' rx='5' ry='11' fill='none' stroke='%23e8eceb' stroke-width='1.6'/%3E%3Cpath d='M16 6.5v19' stroke='%23e8eceb' stroke-width='1.2'/%3E%3Cg stroke='%23e8eceb' stroke-width='.9' opacity='.8'%3E%3Cpath d='M11.6 11h8.8M11 13.5h10M11 16h10M11 18.5h10M11.6 21h8.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Cellipse cx='16' cy='16' rx='5' ry='11' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M16 6.5v19' stroke='%23fff' stroke-width='1.2'/%3E%3Cg stroke='%23fff' stroke-width='.9' opacity='.75'%3E%3Cpath d='M11.6 11h8.8M11 13.5h10M11 16h10M11 18.5h10M11.6 21h8.8'/%3E%3C/g%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,468 +22,399 @@
 
 <style>
 /* ============================================================
-   Tokens — one typeface, one accent, no rounded corners
+   Tokens
    ============================================================ */
 :root{
-  --paper:#ffffff;
-  --paper-alt:#f5f6f6;
-  --dark:#07141b;
+  /* SF Pro on Apple hardware, Inter everywhere else */
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",
+         "Inter",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 
-  --ink:#15191b;
-  --ink-2:#434c50;
-  --ink-3:#6d777b;
+  --white:#ffffff;
+  --grey:#f5f5f7;
+  --black:#000000;
 
-  --rule:#e2e5e6;
-  --rule-strong:#15191b;
+  --ink:#1d1d1f;
+  --ink-2:#6e6e73;
+  --ink-3:#86868b;
 
-  --accent:#0b5c66;
+  --link:#0066cc;
+  --hairline:#d2d2d7;
 
-  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-
-  --measure:68ch;
-  --gutter:clamp(1.25rem,5vw,4.5rem);
-  --nav-h:60px;
-
-  --micro:.6875rem;
-  --micro-track:.14em;
+  --radius:12px;
+  --gutter:clamp(1.375rem,5vw,2.75rem);
+  --nav-h:48px;
+  --col:min(100%,980px);
+  --read:min(100%,680px);
 }
 
 *,*::before,*::after{box-sizing:border-box}
 
-html{
-  scroll-behavior:smooth;
-  -webkit-text-size-adjust:100%;
-}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 
 body{
   margin:0;
-  background:var(--paper);
+  background:var(--white);
   color:var(--ink);
   font-family:var(--font);
   font-size:1.0625rem;
-  line-height:1.7;
-  font-feature-settings:"kern" 1,"liga" 1,"cv11" 1;
+  line-height:1.65;
+  letter-spacing:-.011em;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
 
 img{max-width:100%;height:auto;display:block}
 
-h1,h2,h3{
+h1,h2{
   margin:0;
   font-weight:600;
-  line-height:1.12;
-  letter-spacing:-.022em;
+  letter-spacing:-.03em;
+  line-height:1.06;
   text-wrap:balance;
 }
 
-a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
-a:hover{color:var(--ink)}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
 
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+:focus-visible{outline:2px solid var(--link);outline-offset:4px;border-radius:4px}
 
 .skip{
   position:absolute;left:-9999px;top:0;z-index:200;
-  background:var(--ink);color:#fff;
-  padding:.7rem 1.1rem;font-weight:500;
+  background:var(--ink);color:#fff;padding:.7rem 1.1rem;
+  border-radius:0 0 8px 0;font-weight:500;
 }
 .skip:focus{left:0}
 
-/* Shared micro-label: section eyebrows, table heads, metadata keys */
-.micro{
-  font-size:var(--micro);
-  font-weight:600;
-  letter-spacing:var(--micro-track);
-  text-transform:uppercase;
-  color:var(--ink-3);
-}
-
 /* ============================================================
-   Masthead
+   Navigation
    ============================================================ */
 .nav{
   position:fixed;inset:0 0 auto 0;z-index:100;
   height:var(--nav-h);
   display:flex;align-items:center;gap:1rem;
   padding-inline:var(--gutter);
-  background:transparent;
-  border-bottom:1px solid transparent;
-  transition:background-color .3s ease,border-color .3s ease,color .3s ease;
+  background:rgba(0,0,0,0);
+  backdrop-filter:saturate(180%) blur(20px);
+  -webkit-backdrop-filter:saturate(180%) blur(20px);
+  transition:background-color .4s ease,box-shadow .4s ease;
 }
-.nav a{text-decoration:none}
-
 .nav__brand{
-  font-size:.9375rem;font-weight:600;letter-spacing:-.01em;
+  font-size:.875rem;font-weight:600;letter-spacing:-.01em;
   color:#fff;white-space:nowrap;flex:0 0 auto;
 }
+.nav__brand:hover{text-decoration:none;opacity:.75}
 .nav__sections{margin-left:auto;min-width:0}
 .nav__links{
-  display:flex;gap:1.5rem;list-style:none;margin:0;padding:0;
+  display:flex;gap:1.65rem;list-style:none;margin:0;padding:0;
   min-width:0;overflow-x:auto;
   scrollbar-width:none;-ms-overflow-style:none;
 }
 .nav__links::-webkit-scrollbar{display:none}
 .nav__links a{
-  display:block;padding:.35rem 0;
-  font-size:.8125rem;font-weight:500;
-  color:rgba(255,255,255,.72);white-space:nowrap;
-  border-bottom:1px solid transparent;
-  transition:color .2s ease,border-color .2s ease;
+  font-size:.75rem;font-weight:400;
+  color:rgba(255,255,255,.8);white-space:nowrap;
+  transition:opacity .2s ease;
 }
-.nav__links a:hover{color:#fff}
-.nav__links a[aria-current="true"]{color:#fff;border-bottom-color:#fff}
+.nav__links a:hover{text-decoration:none;color:#fff}
+.nav__links a[aria-current="true"]{color:#fff;font-weight:500}
 
 .nav[data-scrolled]{
-  background:var(--paper);
-  border-bottom-color:var(--rule);
+  background:rgba(255,255,255,.72);
+  box-shadow:0 0 0 .5px var(--hairline);
 }
 .nav[data-scrolled] .nav__brand{color:var(--ink)}
-.nav[data-scrolled] .nav__links a{color:var(--ink-3)}
-.nav[data-scrolled] .nav__links a:hover{color:var(--ink)}
-.nav[data-scrolled] .nav__links a[aria-current="true"]{
-  color:var(--ink);border-bottom-color:var(--ink);
-}
+.nav[data-scrolled] .nav__links a{color:var(--ink-2)}
+.nav[data-scrolled] .nav__links a:hover,
+.nav[data-scrolled] .nav__links a[aria-current="true"]{color:var(--ink)}
 
-@media (max-width:620px){
-  .nav__links{gap:1.1rem}
-  .nav__links a{font-size:.75rem}
-  .nav__brand{font-size:.875rem}
+@media (max-width:600px){
+  .nav__links{gap:1.2rem}
+  .nav__links a{font-size:.6875rem}
 }
-@media (max-width:420px){
-  .nav__brand{display:none}
-}
+@media (max-width:420px){.nav__brand{display:none}}
 
 /* ============================================================
-   Cover
+   Hero
    ============================================================ */
 .hero{
   position:relative;
-  min-height:min(96svh,900px);
-  display:grid;align-content:end;
-  padding:calc(var(--nav-h) + 4rem) var(--gutter) clamp(2.75rem,6vh,4.5rem);
-  background:var(--dark);
+  min-height:min(100svh,940px);
+  display:grid;place-items:center;
+  padding:calc(var(--nav-h) + 3rem) var(--gutter) 5rem;
+  background:var(--black);
   overflow:hidden;
+  text-align:center;
   color:#fff;
 }
 .hero__bg{
   position:absolute;inset:0;z-index:0;
-  width:100%;height:100%;object-fit:cover;object-position:center 42%;
+  width:100%;height:100%;object-fit:cover;object-position:center 45%;
+  opacity:.9;
 }
 .hero::after{
   content:"";position:absolute;inset:0;z-index:1;
-  background:linear-gradient(180deg,
-    rgba(7,20,27,.78) 0%,
-    rgba(7,20,27,.34) 32%,
-    rgba(7,20,27,.86) 76%,
-    rgba(7,20,27,.96) 100%);
+  background:radial-gradient(120% 90% at 50% 45%,rgba(0,0,0,.28) 0%,rgba(0,0,0,.62) 55%,rgba(0,0,0,.88) 100%);
 }
-.hero__inner{position:relative;z-index:2;max-width:52rem}
-
+.hero__inner{position:relative;z-index:2;max-width:56rem}
 .hero h1{
-  font-size:clamp(2.2rem,6.4vw,4.25rem);
-  letter-spacing:-.032em;
-  margin-bottom:1.5rem;
-}
-.hero__byline{
-  margin:0 0 .4rem;
-  font-size:1.0625rem;font-weight:600;letter-spacing:-.01em;
+  font-size:clamp(2.6rem,7.5vw,5.25rem);
+  letter-spacing:-.035em;
+  margin-bottom:1.25rem;
 }
 .hero__lede{
-  margin:0 0 2.75rem;
-  max-width:46ch;
-  font-size:clamp(1rem,.95rem + .3vw,1.1875rem);
-  line-height:1.6;
-  color:rgba(255,255,255,.76);
+  margin:0 auto;
+  max-width:34ch;
+  font-size:clamp(1.125rem,1rem + .7vw,1.625rem);
+  line-height:1.4;
+  letter-spacing:-.015em;
+  color:rgba(255,255,255,.82);
 }
-
-/* Metadata block — the chips, rebuilt as a keyed grid */
-.meta{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),max-content));
-  gap:1.5rem 2.75rem;
-  margin:0;
-  padding-top:1.5rem;
-  border-top:1px solid rgba(255,255,255,.22);
-}
-.meta dt{
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);text-transform:uppercase;
-  color:rgba(255,255,255,.52);
-  margin-bottom:.4rem;
-}
-.meta dd{margin:0;font-size:.9375rem;font-weight:500;color:#fff}
-
 .hero__cue{
-  position:absolute;z-index:2;
-  right:var(--gutter);bottom:clamp(2.75rem,6vh,4.5rem);
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);text-transform:uppercase;
-  color:rgba(255,255,255,.45);
-  display:flex;align-items:center;gap:.65rem;
+  position:absolute;z-index:2;left:50%;bottom:2.25rem;
+  transform:translateX(-50%);
+  width:20px;height:34px;
+  border:1.5px solid rgba(255,255,255,.4);
+  border-radius:11px;
 }
 .hero__cue::after{
-  content:"";width:28px;height:1px;background:rgba(255,255,255,.45);
+  content:"";position:absolute;left:50%;top:7px;
+  width:2px;height:6px;border-radius:1px;
+  background:rgba(255,255,255,.75);
+  transform:translateX(-50%);
+  animation:cue 2s ease-in-out infinite;
 }
-@media (max-width:720px){.hero__cue{display:none}}
+@keyframes cue{
+  0%,100%{opacity:0;transform:translate(-50%,0)}
+  40%{opacity:1}
+  80%{opacity:0;transform:translate(-50%,11px)}
+}
+@media (max-height:620px){.hero__cue{display:none}}
 
 /* ============================================================
    Sections
    ============================================================ */
 .section{
-  padding:clamp(3.75rem,8vh,6.5rem) var(--gutter);
+  padding:clamp(4.5rem,11vh,8rem) var(--gutter);
   scroll-margin-top:var(--nav-h);
-  border-top:1px solid var(--rule);
 }
-.section--alt{background:var(--paper-alt)}
-.wrap{max-width:1180px;margin-inline:auto}
+.section--grey{background:var(--grey)}
+.wrap{width:var(--col);margin-inline:auto}
 
-/* Numbered section head */
-.head{
-  display:grid;
-  gap:.5rem 2.5rem;
-  margin-bottom:clamp(2rem,4vw,3rem);
+.intro{
+  width:var(--read);margin-inline:auto;
+  text-align:center;
+  margin-bottom:clamp(2.5rem,5vw,4rem);
 }
-@media (min-width:860px){
-  .head{grid-template-columns:5rem 1fr;align-items:baseline}
+.eyebrow{
+  margin:0 0 .75rem;
+  font-size:.875rem;font-weight:600;letter-spacing:-.005em;
+  color:var(--link);
 }
-.head__num{
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);
-  color:var(--ink-3);
-  font-variant-numeric:tabular-nums;
+.intro h2{font-size:clamp(1.9rem,1.4rem + 2.4vw,3.25rem)}
+.intro p{
+  margin:1.1rem auto 0;
+  font-size:clamp(1.0625rem,1rem + .35vw,1.3125rem);
+  line-height:1.5;
+  letter-spacing:-.015em;
+  color:var(--ink-2);
 }
-.head h2{font-size:clamp(1.55rem,1.25rem + 1.5vw,2.35rem);max-width:22ch}
-.head__label{margin:0 0 .5rem}
 
-/* Body copy */
-.prose{max-width:var(--measure)}
-.prose p{margin:0 0 1.15em}
+.prose{width:var(--read);margin-inline:auto}
+.prose p{margin:0 0 1.2em}
 .prose p:last-child{margin-bottom:0}
-.prose strong{font-weight:600;color:var(--ink)}
+.prose strong{font-weight:600}
 .prose em{font-style:italic}
-.lead{font-size:1.1875rem;line-height:1.6;color:var(--ink)}
-
-.why{margin:0 0 1.15em;padding-left:1.1rem;color:var(--ink-2)}
-.why li{margin-bottom:.15rem}
-
-/* Two-column text + figure */
-.split{display:grid;gap:clamp(2rem,4.5vw,4rem)}
-@media (min-width:900px){
-  .split{grid-template-columns:1fr minmax(0,21rem);align-items:start}
-  .split--wide{grid-template-columns:1fr minmax(0,27rem)}
-}
+.prose ul{margin:0 0 1.2em;padding-left:1.3rem;color:var(--ink)}
+.prose li{margin-bottom:.2rem}
 
 /* ============================================================
-   Figures — square, ruled, numbered
+   Media
    ============================================================ */
-.figure{margin:0}
-.figure img{width:100%;border:1px solid var(--rule)}
+.figure{margin:clamp(2.5rem,5vw,3.5rem) auto 0;width:var(--col)}
+.figure--read{width:var(--read)}
+.figure img{width:100%;border-radius:var(--radius)}
 .figure figcaption{
-  margin-top:.75rem;padding-top:.65rem;
-  border-top:1px solid var(--rule);
-  font-size:.8125rem;line-height:1.55;color:var(--ink-3);
-}
-.figure figcaption b{
-  display:block;
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);text-transform:uppercase;
-  color:var(--ink);
-  margin-bottom:.25rem;
+  margin:1rem auto 0;max-width:62ch;
+  font-size:.875rem;line-height:1.5;color:var(--ink-3);
+  text-align:center;
 }
 
 .zoom{
   display:block;width:100%;padding:0;border:0;background:none;
-  cursor:zoom-in;position:relative;
+  cursor:zoom-in;border-radius:var(--radius);
+  -webkit-tap-highlight-color:transparent;
 }
-.zoom img{transition:opacity .25s ease}
-.zoom:hover img{opacity:.88}
-.zoom::after{
-  content:"Enlarge";
-  position:absolute;right:0;bottom:0;
-  padding:.4rem .65rem;
-  background:var(--ink);color:#fff;
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);text-transform:uppercase;
-  opacity:0;transition:opacity .2s ease;
-}
-.zoom:hover::after,.zoom:focus-visible::after{opacity:1}
+.zoom img{transition:transform .5s cubic-bezier(.22,.9,.3,1)}
+.zoom:hover img{transform:scale(1.012)}
 
-/* ============================================================
-   Spec list — replaces the icon cards
-   ============================================================ */
-.spec{
-  margin:clamp(2.5rem,5vw,3.5rem) 0 0;
-  border-top:1px solid var(--rule-strong);
-}
-.spec__row{
-  display:grid;
-  gap:.2rem 2.5rem;
-  padding:1.05rem 0;
-  border-bottom:1px solid var(--rule);
-}
-@media (min-width:720px){
-  .spec__row{grid-template-columns:13rem 1fr;align-items:baseline}
-}
-.spec dt{
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);text-transform:uppercase;
-  color:var(--ink);
-}
-.spec dd{margin:0;color:var(--ink-2);font-size:.9375rem;line-height:1.6}
-
-/* ============================================================
-   Results table
-   ============================================================ */
-.table-wrap{
-  margin:clamp(2.25rem,4.5vw,3rem) 0 0;
-  overflow-x:auto;
-  -webkit-overflow-scrolling:touch;
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  font-size:.9375rem;
-  min-width:30rem;
-}
-@media (max-width:620px){
-  table{min-width:0;font-size:.875rem}
-  th,td{padding-right:1rem}
-}
-caption{
-  text-align:left;
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);text-transform:uppercase;
-  color:var(--ink-3);
-  padding-bottom:.85rem;
-}
-th,td{
-  text-align:left;
-  padding:.9rem 1.5rem .9rem 0;
-  border-bottom:1px solid var(--rule);
-  vertical-align:baseline;
-}
-thead th{
-  border-bottom:1px solid var(--rule-strong);
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);text-transform:uppercase;
-  color:var(--ink-3);
-  padding-bottom:.6rem;
-}
-tbody th{font-weight:600;color:var(--ink);white-space:nowrap}
-td{color:var(--ink-2)}
-.num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
-
-/* ============================================================
-   Inline link-out — replaces the pill button
-   ============================================================ */
-.linkout{
-  display:inline-flex;align-items:center;gap:.5rem;
-  margin-top:1.75rem;
-  padding-bottom:.3rem;
-  border-bottom:1px solid var(--accent);
-  font-size:.9375rem;font-weight:500;
-  text-decoration:none;
-}
-.linkout:hover{border-bottom-color:var(--ink)}
-.linkout svg{width:14px;height:14px;flex:0 0 auto}
-
-/* ============================================================
-   Figure grids
-   ============================================================ */
 .grid{
-  display:grid;gap:clamp(1.5rem,3vw,2.25rem);
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));
-  margin:clamp(2.25rem,4.5vw,3rem) 0 0;
+  display:grid;gap:clamp(1.5rem,3vw,2.5rem);
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));
+  margin:clamp(2.5rem,5vw,3.5rem) 0 0;
   list-style:none;padding:0;
 }
-.grid--pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr))}
+.grid--pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr))}
 .grid>li{margin:0}
+.grid .figure{margin:0;width:100%}
+.grid .figure img{aspect-ratio:3/2;object-fit:cover}
+
+/* ============================================================
+   Numbers — KPI row, no boxes, figures in text ink
+   ============================================================ */
+.stats{
+  display:grid;gap:clamp(2.5rem,5vw,3rem) 2rem;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));
+  width:var(--col);margin:0 auto;
+  list-style:none;padding:0;
+  text-align:center;
+}
+.stats__value{
+  display:block;
+  font-size:clamp(2.75rem,2rem + 2.6vw,4rem);
+  font-weight:600;
+  letter-spacing:-.04em;
+  line-height:1;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+}
+.stats__label{
+  display:block;margin-top:.7rem;
+  font-size:.9375rem;line-height:1.4;color:var(--ink-2);
+}
+
+/* ============================================================
+   Table
+   ============================================================ */
+.table-wrap{width:var(--read);margin:clamp(2.5rem,5vw,3.5rem) auto 0}
+table{width:100%;border-collapse:collapse;font-size:1rem}
+caption{
+  text-align:center;
+  font-size:.875rem;color:var(--ink-3);
+  padding-bottom:1.1rem;
+}
+th,td{text-align:left;padding:1rem .75rem;vertical-align:baseline}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead th{
+  font-size:.8125rem;font-weight:500;color:var(--ink-3);
+  padding-bottom:.6rem;border-bottom:1px solid var(--hairline);
+}
+tbody tr+tr th,tbody tr+tr td{border-top:1px solid var(--hairline)}
+tbody th{font-weight:600;white-space:nowrap}
+td{color:var(--ink-2)}
+.num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+@media (max-width:600px){
+  table{font-size:.9375rem}
+  th,td{padding:.8rem .5rem}
+}
+
+/* ============================================================
+   Call to action
+   ============================================================ */
+.cta{text-align:center;margin-top:clamp(2.25rem,4vw,3rem)}
+.cta a{
+  font-size:1.0625rem;
+  display:inline-flex;align-items:center;gap:.4rem;
+}
+.cta a:hover{text-decoration:none;opacity:.75}
+.cta svg{width:13px;height:13px}
 
 /* ============================================================
    Quote
    ============================================================ */
 .quote{
-  margin:2.5rem 0 0;
-  padding-left:1.5rem;
-  border-left:1px solid var(--rule-strong);
-  max-width:52ch;
+  width:var(--read);margin:clamp(2.5rem,5vw,3.5rem) auto 0;
+  text-align:center;
 }
-.quote p{margin:0;font-size:1.0625rem;line-height:1.65;color:var(--ink)}
-.quote footer{
-  margin-top:.7rem;
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);text-transform:uppercase;
-  color:var(--ink-3);
+.quote p{
+  margin:0;
+  font-size:clamp(1.25rem,1.1rem + .8vw,1.75rem);
+  line-height:1.4;letter-spacing:-.02em;font-weight:500;
+}
+.quote footer{margin-top:1rem;font-size:.9375rem;color:var(--ink-3)}
+
+/* ============================================================
+   Details — the metadata, relocated out of the hero
+   ============================================================ */
+.details{
+  display:grid;gap:2.5rem 2rem;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
+  width:var(--col);margin:0 auto;
+}
+.details dt{
+  font-size:.8125rem;color:var(--ink-3);margin-bottom:.4rem;
+}
+.details dd{
+  margin:0;font-size:1.0625rem;font-weight:500;letter-spacing:-.015em;
 }
 
 /* ============================================================
-   Colophon
+   Footer
    ============================================================ */
 .footer{
-  padding:clamp(3rem,6vh,4.5rem) var(--gutter) 3rem;
-  border-top:1px solid var(--rule-strong);
+  padding:2.75rem var(--gutter) 3.25rem;
+  background:var(--grey);
+  border-top:1px solid var(--hairline);
 }
-.footer__grid{
-  max-width:1180px;margin-inline:auto;
-  display:grid;gap:2rem 3rem;
+.footer__inner{
+  width:var(--col);margin-inline:auto;
+  display:grid;gap:1rem 2rem;
+  font-size:.75rem;line-height:1.6;color:var(--ink-3);
 }
-@media (min-width:760px){
-  .footer__grid{grid-template-columns:1fr auto;align-items:end}
+@media (min-width:700px){
+  .footer__inner{grid-template-columns:1fr auto;align-items:center}
+  .footer__meta{text-align:right}
 }
-.footer__name{font-size:1.125rem;font-weight:600;margin-bottom:.4rem}
-.footer p{margin:0;font-size:.875rem;line-height:1.65;color:var(--ink-3);max-width:50ch}
-.footer__meta p{font-size:.8125rem}
-@media (min-width:760px){.footer__meta{text-align:right}}
+.footer p{margin:0}
+.footer a{color:var(--ink-2)}
 
 /* ============================================================
    Lightbox
    ============================================================ */
 .lightbox{
-  border:0;padding:0;
-  max-width:min(96vw,1500px);max-height:94svh;
-  background:transparent;overflow:visible;
+  border:0;padding:0;background:transparent;overflow:visible;
+  max-width:min(94vw,1400px);max-height:92svh;
 }
-.lightbox::backdrop{background:rgba(10,16,19,.9)}
+.lightbox::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(20px)}
 .lightbox img{
-  width:auto;max-width:100%;max-height:86svh;
-  margin-inline:auto;border:1px solid rgba(255,255,255,.18);
+  width:auto;max-width:100%;max-height:82svh;
+  margin-inline:auto;border-radius:var(--radius);
 }
 .lightbox__close{
-  position:absolute;top:0;right:0;transform:translate(0,-100%);
-  padding:.5rem .8rem;margin-bottom:.4rem;
-  border:0;background:none;color:rgba(255,255,255,.8);
+  position:absolute;top:-2.75rem;right:0;
+  width:30px;height:30px;
+  display:grid;place-items:center;
+  border:0;border-radius:50%;
+  background:rgba(255,255,255,.18);
+  color:#fff;font-size:1rem;line-height:1;cursor:pointer;
   font-family:var(--font);
-  font-size:var(--micro);font-weight:600;
-  letter-spacing:var(--micro-track);text-transform:uppercase;
-  cursor:pointer;
 }
-.lightbox__close:hover{color:#fff}
+.lightbox__close:hover{background:rgba(255,255,255,.3)}
 .lightbox figcaption{
-  margin-top:.8rem;
-  font-size:.8125rem;color:rgba(255,255,255,.72);text-align:center;
+  margin-top:1rem;font-size:.875rem;
+  color:rgba(255,255,255,.8);text-align:center;
 }
 
 /* ============================================================
    Motion
    ============================================================ */
-.reveal{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
+.reveal{
+  opacity:0;transform:translateY(14px);
+  transition:opacity .8s cubic-bezier(.22,.9,.3,1),transform .8s cubic-bezier(.22,.9,.3,1);
+}
 .reveal.is-in{opacity:1;transform:none}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *,*::before,*::after{
-    animation-duration:.01ms!important;
-    transition-duration:.01ms!important;
-  }
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
   .reveal{opacity:1;transform:none}
 }
 
 @media print{
-  .nav,.hero__cue,.lightbox,.zoom::after{display:none}
-  .hero{min-height:auto;color:#000;background:none}
+  .nav,.hero__cue,.lightbox{display:none}
+  .hero{min-height:auto;background:none;color:#000}
   .hero::after,.hero__bg{display:none}
   body{color:#000}
-  .section{border-top:1px solid #000}
 }
 </style>
 </head>
@@ -495,7 +426,7 @@ td{color:var(--ink-2)}
   <a class="nav__brand" href="#top">Hunter John</a>
   <nav class="nav__sections" aria-label="Sections">
     <ul class="nav__links">
-      <li><a href="#about">Internship</a></li>
+      <li><a href="#overview">Overview</a></li>
       <li><a href="#project">Project</a></li>
       <li><a href="#results">Results</a></li>
       <li><a href="#figures">Figures</a></li>
@@ -510,178 +441,139 @@ td{color:var(--ink-2)}
     <img class="hero__bg" src="images/ocean-hero.jpg" alt="" width="2400" height="1617" fetchpriority="high" decoding="async">
     <div class="hero__inner">
       <h1>Diatom classification using machine learning</h1>
-      <p class="hero__byline">Hunter John</p>
-      <p class="hero__lede">
-        I trained a model to find and count diatoms in microscope images.
-      </p>
-      <dl class="meta">
-        <div>
-          <dt>Institution</dt>
-          <dd>J. Craig Venter Institute</dd>
-        </div>
-        <div>
-          <dt>Year</dt>
-          <dd>2024</dd>
-        </div>
-        <div>
-          <dt>Role</dt>
-          <dd>High school intern</dd>
-        </div>
-        <div>
-          <dt>Tooling</dt>
-          <dd>Roboflow, IFCB imagery</dd>
-        </div>
-      </dl>
+      <p class="hero__lede">I trained a model to find and count diatoms in microscope images.</p>
     </div>
-    <span class="hero__cue" aria-hidden="true">Scroll</span>
+    <span class="hero__cue" aria-hidden="true"></span>
   </section>
 
-  <section class="section" id="about">
+  <section class="section" id="overview">
     <div class="wrap">
-      <div class="head reveal">
-        <span class="head__num">01</span>
-        <div>
-          <p class="micro head__label">The internship</p>
-          <h2>What I did</h2>
-        </div>
-      </div>
-
-      <div class="split reveal">
-        <div class="prose">
-          <p class="lead">
-            In 2024, while I was in high school, I interned at the
-            <strong>J. Craig Venter Institute</strong>.
-          </p>
-          <p>
-            The lab was working on monitoring algal blooms. Blooms can hurt water quality and
-            marine life, so the lab tracks what is growing in the water and how much of it
-            there is.
-          </p>
-          <p>
-            My part was the diatoms. I trained a machine learning model to find them in
-            microscope images and count them.
-          </p>
-          <p>
-            I want to study engineering, probably biomedical engineering. I took the internship
-            to see what research is actually like before picking a major.
-          </p>
-          <p>
-            The hard part was balancing schoolwork with getting the model to handle complicated
-            diatom shapes. I got a lot better at managing my time.
-          </p>
-        </div>
-        <figure class="figure">
-          <img src="images/jcvi-campus.jpg" width="824" height="400" alt="An open-air concrete and glass corridor at the J. Craig Venter Institute at dusk, with gravel and moss landscaping below." loading="lazy">
-          <figcaption><b>Fig. 1</b>The institute where I worked.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="section section--alt" id="project">
-    <div class="wrap">
-      <div class="head reveal">
-        <span class="head__num">02</span>
-        <div>
-          <p class="micro head__label">The project</p>
-          <h2>Counting diatoms</h2>
-        </div>
-      </div>
-
-      <div class="split split--wide reveal">
-        <div class="prose">
-          <p>
-            Diatoms are microalgae. They live in oceans, waterways and soil. They are primary
-            producers at the bottom of the aquatic food chain, and they make somewhere between
-            <strong>20% and 50% of the world&rsquo;s oxygen</strong>. The ones I looked at
-            included <em>Asterionellopsis glacialis</em>, <em>Eucampia</em> and
-            <em>Lauderia</em>.
-          </p>
-          <p>
-            The lab photographs them with a machine called an <strong>Imaging FlowCytobot</strong>,
-            or IFCB. It draws in water samples and photographs particles as they pass through a
-            laser beam. It takes about <strong>30,000 images an hour</strong>, and the dataset was
-            over a million images.
-          </p>
-          <p>
-            Sorting that by hand does not work. It takes too long, and people get tired and label
-            things inconsistently. A trained model is faster and stays consistent.
-          </p>
-          <p>
-            So I built a centric diatom counter in <strong>Roboflow</strong>. It answers one
-            question: how many cells are in this picture?
-          </p>
-          <p>That number matters because cell count is tied to how the diatoms:</p>
-          <ul class="why">
-            <li>survive</li>
-            <li>get food and nutrients</li>
-            <li>avoid predators</li>
-            <li>flow in the water</li>
-          </ul>
-          <p>and how all of that lines up with environmental conditions.</p>
-          <p>
-            I collected and uploaded the images, annotated about <strong>1,700</strong> of them by
-            hand, and trained the model.
-          </p>
-        </div>
-        <figure class="figure">
-          <button class="zoom" type="button" data-zoom="images/diatoms.jpg"
-                  data-caption="Diatoms under the microscope."
-                  aria-label="Enlarge the diatom microscopy image">
-            <img src="images/diatoms.jpg" width="1600" height="1200" alt="Microscope image of several diatoms: two long needle-shaped cells, an elongated striated cell, and a broad oval cell with fine ribbing, all iridescent against an olive background." loading="lazy">
-          </button>
-          <figcaption>
-            <b>Fig. 2</b>Diatoms under the microscope. Different species have different shapes,
-            which is what makes them possible to tell apart.
-          </figcaption>
-        </figure>
-      </div>
-
-      <dl class="spec reveal">
-        <div class="spec__row">
-          <dt>Imaging</dt>
-          <dd>Imaging FlowCytobot (IFCB) &mdash; about 30,000 images per hour, over a million images in the dataset.</dd>
-        </div>
-        <div class="spec__row">
-          <dt>Annotation</dt>
-          <dd>Roughly 1,700 images labelled by hand in Roboflow.</dd>
-        </div>
-        <div class="spec__row">
-          <dt>Task</dt>
-          <dd>Locate individual centric diatom cells in an image and count them.</dd>
-        </div>
-        <div class="spec__row">
-          <dt>Output</dt>
-          <dd>Two trained versions, each returning bounding boxes with a confidence value per cell.</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="section" id="results">
-    <div class="wrap">
-      <div class="head reveal">
-        <span class="head__num">03</span>
-        <div>
-          <p class="micro head__label">Results</p>
-          <h2>The lower score was the better model</h2>
-        </div>
+      <div class="intro reveal">
+        <p class="eyebrow">Overview</p>
+        <h2>A summer inside a genomics institute</h2>
+        <p>In 2024, while I was in high school, I interned at the J. Craig Venter Institute.</p>
       </div>
 
       <div class="prose reveal">
         <p>
-          Version 1 scored <strong>95%</strong>. It was good at the common shapes and bad at the
-          complicated ones.
+          The lab was working on monitoring algal blooms. Blooms can hurt water quality and
+          marine life, so the lab tracks what is growing in the water and how much of it there is.
         </p>
         <p>
-          Version 2 scored <strong>87.5%</strong>. The score went down, but it was the better
-          model, because it actually handled the complicated shapes.
+          My part was the diatoms. I trained a machine learning model to find them in microscope
+          images and count them.
+        </p>
+        <p>
+          I want to study engineering, probably biomedical engineering. I took the internship to
+          see what research is actually like before picking a major.
+        </p>
+        <p>
+          The hard part was balancing schoolwork with getting the model to handle complicated
+          diatom shapes. I got a lot better at managing my time.
+        </p>
+      </div>
+
+      <figure class="figure figure--read reveal">
+        <img src="images/jcvi-campus.jpg" width="824" height="400" alt="An open-air concrete and glass corridor at the J. Craig Venter Institute at dusk, with gravel and moss landscaping below." loading="lazy">
+        <figcaption>The institute where I worked.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--grey">
+    <div class="wrap">
+      <div class="intro reveal">
+        <p class="eyebrow">By the numbers</p>
+        <h2>A million images, and no time to sort them</h2>
+      </div>
+      <ul class="stats reveal">
+        <li>
+          <span class="stats__value">30,000</span>
+          <span class="stats__label">Images per hour from the instrument</span>
+        </li>
+        <li>
+          <span class="stats__value">1M+</span>
+          <span class="stats__label">Images in the dataset</span>
+        </li>
+        <li>
+          <span class="stats__value">1,700</span>
+          <span class="stats__label">Images I annotated by hand</span>
+        </li>
+        <li>
+          <span class="stats__value">87.5%</span>
+          <span class="stats__label">Accuracy of the final model</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="project">
+    <div class="wrap">
+      <div class="intro reveal">
+        <p class="eyebrow">The project</p>
+        <h2>Counting diatoms</h2>
+        <p>Diatoms make somewhere between 20% and 50% of the world&rsquo;s oxygen. Knowing how many are in the water tells you how the whole system is doing.</p>
+      </div>
+
+      <div class="prose reveal">
+        <p>
+          Diatoms are microalgae. They live in oceans, waterways and soil, and they sit at the
+          bottom of the aquatic food chain as primary producers. The ones I looked at included
+          <em>Asterionellopsis glacialis</em>, <em>Eucampia</em> and <em>Lauderia</em>.
+        </p>
+        <p>
+          The lab photographs them with an <strong>Imaging FlowCytobot</strong>, or IFCB. It draws
+          in water samples and photographs particles as they pass through a laser beam, at about
+          30,000 images an hour. The dataset was over a million images.
+        </p>
+        <p>
+          Sorting that by hand does not work. It takes too long, and people get tired and label
+          things inconsistently. A trained model is faster and stays consistent.
+        </p>
+        <p>
+          So I built a centric diatom counter in <strong>Roboflow</strong>. It answers one
+          question: how many cells are in this picture? That number matters because cell count is
+          tied to how the diatoms survive, get nutrients, avoid predators and move in the water,
+          and how all of that lines up with environmental conditions.
+        </p>
+        <p>
+          I collected and uploaded the images, annotated about 1,700 of them by hand, and trained
+          the model.
+        </p>
+      </div>
+
+      <figure class="figure figure--read reveal">
+        <button class="zoom" type="button" data-zoom="images/diatoms.jpg"
+                data-caption="Diatoms under the microscope."
+                aria-label="Enlarge the diatom microscopy image">
+          <img src="images/diatoms.jpg" width="1600" height="1200" alt="Microscope image of several diatoms: two long needle-shaped cells, an elongated striated cell, and a broad oval cell with fine ribbing, all iridescent against an olive background." loading="lazy">
+        </button>
+        <figcaption>Different species have different shapes, which is what makes them possible to tell apart.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--grey" id="results">
+    <div class="wrap">
+      <div class="intro reveal">
+        <p class="eyebrow">Results</p>
+        <h2>The lower score was the better model</h2>
+        <p>Version 1 scored higher. Version 2 was the one that actually worked.</p>
+      </div>
+
+      <div class="prose reveal">
+        <p>
+          Version 1 scored 95%. It was good at the common shapes and bad at the complicated ones.
+        </p>
+        <p>
+          Version 2 scored 87.5%. The score went down, but it was the better model, because it
+          actually handled the complicated shapes.
         </p>
         <p>
           You can see it below. Same image, same 50% confidence setting. Version 1 returned no
-          predictions at all. Version 2 found the cells.
+          predictions at all. Version 2 found the cells. It still needs training on more complex
+          diatom shapes.
         </p>
-        <p>It still needs training on more complex diatom shapes.</p>
       </div>
 
       <div class="table-wrap reveal">
@@ -691,36 +583,22 @@ td{color:var(--ink-2)}
             <tr>
               <th scope="col">Version</th>
               <th scope="col">Score</th>
-              <th scope="col">Behaviour on the test image</th>
+              <th scope="col">On the test image</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <th scope="row">1</th>
               <td class="num">95%</td>
-              <td>Good on common shapes. Returned no predictions on the complex chain.</td>
+              <td>No predictions on the complex chain.</td>
             </tr>
             <tr>
               <th scope="row">2</th>
               <td class="num">87.5%</td>
-              <td>Lower score, but detected the individual cells at 53&ndash;76% confidence.</td>
+              <td>Found the cells at 53&ndash;76% confidence.</td>
             </tr>
           </tbody>
         </table>
-      </div>
-
-      <div class="prose reveal">
-        <p style="margin-top:2rem">
-          Version 2 is published publicly, so you can look at the dataset and the annotations
-          yourself.
-        </p>
-        <a class="linkout" href="https://universe.roboflow.com/allen-lab-mzqbb/centric-diatom-counting/dataset/2"
-           target="_blank" rel="noopener">
-          View the dataset on Roboflow Universe
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M7 17L17 7M17 7H9M17 7v8"/>
-          </svg>
-        </a>
       </div>
 
       <ul class="grid grid--pair reveal">
@@ -731,7 +609,7 @@ td{color:var(--ink-2)}
                     aria-label="Enlarge the Version 1 result">
               <img src="images/model-v1.jpg" width="1125" height="779" alt="Roboflow screenshot titled centric-diatom-counting/1 showing a grayscale chain of diatom cells with no boxes drawn on it, and a results panel reading predictions: empty list." loading="lazy">
             </button>
-            <figcaption><b>Fig. 3 &mdash; Version 1</b>No predictions at all on this image.</figcaption>
+            <figcaption>Version 1 &mdash; no predictions at all on this image.</figcaption>
           </figure>
         </li>
         <li>
@@ -741,21 +619,28 @@ td{color:var(--ink-2)}
                     aria-label="Enlarge the Version 2 result">
               <img src="images/model-v2.jpg" width="1120" height="777" alt="Roboflow screenshot titled centric-diatom-counting/2 showing the same grayscale diatom chain with yellow boxes labeled cells at 76, 72, 69, 60, 56 and 53 percent confidence, and a results panel listing the detections." loading="lazy">
             </button>
-            <figcaption><b>Fig. 4 &mdash; Version 2</b>Same image, same settings. It found the cells, 53% to 76% confidence.</figcaption>
+            <figcaption>Version 2 &mdash; same image, same settings. It found the cells.</figcaption>
           </figure>
         </li>
       </ul>
+
+      <p class="cta reveal">
+        <a href="https://universe.roboflow.com/allen-lab-mzqbb/centric-diatom-counting/dataset/2"
+           target="_blank" rel="noopener">
+          View the dataset on Roboflow Universe
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+            <path d="M9 5l7 7-7 7"/>
+          </svg>
+        </a>
+      </p>
     </div>
   </section>
 
-  <section class="section section--alt" id="figures">
+  <section class="section" id="figures">
     <div class="wrap">
-      <div class="head reveal">
-        <span class="head__num">04</span>
-        <div>
-          <p class="micro head__label">Figures</p>
-          <h2>From the project</h2>
-        </div>
+      <div class="intro reveal">
+        <p class="eyebrow">Figures</p>
+        <h2>From the project</h2>
       </div>
 
       <ul class="grid reveal">
@@ -766,7 +651,7 @@ td{color:var(--ink-2)}
                     aria-label="Enlarge the IFCB diatom image">
               <img src="images/ifcb-diatom.jpg" width="800" height="530" alt="Grayscale image of a chain of centric diatom cells with long thin spines, captured by the Imaging FlowCytobot." loading="lazy">
             </button>
-            <figcaption><b>Fig. 5</b>A chain of centric diatoms, straight off the IFCB. This is the kind of image the model had to read.</figcaption>
+            <figcaption>A chain of centric diatoms, straight off the instrument.</figcaption>
           </figure>
         </li>
         <li>
@@ -776,7 +661,7 @@ td{color:var(--ink-2)}
                     aria-label="Enlarge the dataset screenshot">
               <img src="images/roboflow-dataset.jpg" width="1151" height="791" alt="Roboflow screenshot showing a grid of dozens of small grayscale diatom images, each with green annotation boxes drawn on the cells." loading="lazy">
             </button>
-            <figcaption><b>Fig. 6</b>Part of the dataset in Roboflow after annotating.</figcaption>
+            <figcaption>Part of the dataset after annotating.</figcaption>
           </figure>
         </li>
         <li>
@@ -786,21 +671,18 @@ td{color:var(--ink-2)}
                     aria-label="Enlarge the annotation screenshot">
               <img src="images/roboflow-annotating.jpg" width="1400" height="900" alt="Roboflow annotation tool with a zoomed-in diatom chain, each cell enclosed in its own yellow labeling box." loading="lazy">
             </button>
-            <figcaption><b>Fig. 7</b>Annotating a chain, one cell at a time. About 1,700 images of this.</figcaption>
+            <figcaption>Annotating a chain, one cell at a time.</figcaption>
           </figure>
         </li>
       </ul>
     </div>
   </section>
 
-  <section class="section" id="mentor">
+  <section class="section section--grey" id="mentor">
     <div class="wrap">
-      <div class="head reveal">
-        <span class="head__num">05</span>
-        <div>
-          <p class="micro head__label">My mentor</p>
-          <h2>Working with Vivian</h2>
-        </div>
+      <div class="intro reveal">
+        <p class="eyebrow">My mentor</p>
+        <h2>Working with Vivian</h2>
       </div>
 
       <div class="prose reveal">
@@ -817,41 +699,57 @@ td{color:var(--ink-2)}
           She is the best professional role model I have had. If I end up knowing half as much as
           she does, I will be happy.
         </p>
-        <blockquote class="quote">
-          <p>
-            &ldquo;If you know what you want to do, great, then just specialize in it. But it
-            doesn&rsquo;t hurt to explore your options.&rdquo;
-          </p>
-          <footer>Vivian</footer>
-        </blockquote>
       </div>
+
+      <blockquote class="quote reveal">
+        <p>&ldquo;If you know what you want to do, great, then just specialize in it. But it doesn&rsquo;t hurt to explore your options.&rdquo;</p>
+        <footer>Vivian</footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="intro reveal">
+        <p class="eyebrow">Details</p>
+        <h2>The particulars</h2>
+      </div>
+      <dl class="details reveal">
+        <div>
+          <dt>Institution</dt>
+          <dd>J. Craig Venter Institute</dd>
+        </div>
+        <div>
+          <dt>Year</dt>
+          <dd>2024</dd>
+        </div>
+        <div>
+          <dt>Role</dt>
+          <dd>High school intern</dd>
+        </div>
+        <div>
+          <dt>Tools</dt>
+          <dd>Roboflow, Imaging FlowCytobot</dd>
+        </div>
+      </dl>
     </div>
   </section>
 
 </main>
 
 <footer class="footer">
-  <div class="footer__grid">
-    <div>
-      <p class="footer__name">Hunter John</p>
-      <p>
-        My 2024 high school internship at the J. Craig Venter Institute, training a model to
-        count diatoms in microscope images.
-      </p>
-    </div>
-    <div class="footer__meta">
-      <p>
-        &copy; 2024 Hunter John<br>
-        Header photograph by <a href="https://unsplash.com/@noaa" rel="noopener">NOAA</a> on
-        <a href="https://unsplash.com/" rel="noopener">Unsplash</a>
-      </p>
-    </div>
+  <div class="footer__inner">
+    <p>Copyright &copy; 2024 Hunter John. My high school internship at the J. Craig Venter Institute.</p>
+    <p class="footer__meta">
+      Header photograph by <a href="https://unsplash.com/@noaa" rel="noopener">NOAA</a>
+      on <a href="https://unsplash.com/" rel="noopener">Unsplash</a>.
+    </p>
   </div>
 </footer>
 
 <dialog class="lightbox" id="lightbox" aria-label="Enlarged image">
   <figure style="margin:0;position:relative">
-    <button class="lightbox__close" type="button" data-close aria-label="Close">Close</button>
+    <button class="lightbox__close" type="button" data-close aria-label="Close">&times;</button>
     <img id="lightbox-img" src="" alt="">
     <figcaption id="lightbox-cap"></figcaption>
   </figure>
@@ -861,13 +759,11 @@ td{color:var(--ink-2)}
 (() => {
   "use strict";
 
-  /* Masthead inverts once past the cover */
   const nav = document.getElementById("nav");
   const onScroll = () => nav.toggleAttribute("data-scrolled", window.scrollY > 24);
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* Reveal on scroll */
   const reveals = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
@@ -877,13 +773,12 @@ td{color:var(--ink-2)}
           io.unobserve(e.target);
         }
       }
-    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.05 });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
     reveals.forEach((el) => io.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("is-in"));
   }
 
-  /* Underline the section currently in view */
   const links = [...document.querySelectorAll('.nav__links a[href^="#"]')];
   const sections = links
     .map((a) => document.querySelector(a.getAttribute("href")))
@@ -908,7 +803,6 @@ td{color:var(--ink-2)}
     sections.forEach((s) => spy.observe(s));
   }
 
-  /* Lightbox */
   const dialog = document.getElementById("lightbox");
   const dImg = document.getElementById("lightbox-img");
   const dCap = document.getElementById("lightbox-cap");

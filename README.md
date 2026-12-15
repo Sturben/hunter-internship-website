@@ -14,6 +14,7 @@ phytoplankton — identifying and counting diatoms, and helping monitor algal bl
 | **Project** | Diatoms, the IFCB imaging instrument, and building the cell counter |
 | **Results** | Version 1 vs Version 2, and why the lower score was the better model |
 | **Figures** | IFCB captures and Roboflow annotation screens |
+| **Details** | Institution, year, role and tooling |
 | **My mentor** | Three things Vivian told me |
 
 The trained model and its annotated dataset are public:
@@ -60,11 +61,15 @@ Colors, spacing, and type are CSS custom properties on `:root` at the top of the
 
 ## Design notes
 
-One typeface (Inter), no rounded corners anywhere, and a single accent color used only
-for links. The cover is dark and full-bleed; everything below it is a light page with
-hairline rules. Sections are numbered, figures are numbered (`Fig. 1`…`Fig. 7`), and
-structured content uses the element that fits it — a `<dl>` for the method spec, a
-`<table>` for the model comparison — rather than being boxed into cards.
+One typeface, set in the system UI stack so it renders as SF Pro on Apple hardware
+and Inter elsewhere. Two surfaces (white and `#f5f5f7`) alternating down the page, a
+black full-bleed cover, and a single link blue. Section intros are centred, body copy
+sits in a 680px column, and separation comes from whitespace rather than rules or
+boxes.
+
+The project's headline figures are a borderless stat row — numerals set in the text
+ink, never a brand colour — rather than a chart, since four standalone numbers do not
+need axes.
 
 ## Credits
 
