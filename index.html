@@ -4,13 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diatom Classification Using Machine Learning — Hunter John</title>
-<meta name="description" content="My 2024 high school internship at the J. Craig Venter Institute: training a machine learning model to find and count diatoms in IFCB microscope images.">
+<meta name="description" content="Training a machine learning model to find and count diatoms in IFCB microscope images. High school internship at the J. Craig Venter Institute, 2024.">
 <meta name="author" content="Hunter John">
 <meta name="theme-color" content="#000000">
 
 <meta property="og:type" content="website">
 <meta property="og:title" content="Diatom Classification Using Machine Learning — Hunter John">
-<meta property="og:description" content="Training a machine learning model to count diatoms in microscope images, as a high school intern at the J. Craig Venter Institute.">
+<meta property="og:description" content="Training a machine learning model to count diatoms in microscope images. High school internship at the J. Craig Venter Institute, 2024.">
 <meta property="og:image" content="images/diatoms.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -388,7 +388,7 @@ blockquote footer{margin-top:.5rem;font-size:.8125rem;color:var(--ink-3)}
       <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
       <li><a href="#figures">Figures</a></li>
-      <li><a href="#mentor">Mentor</a></li>
+      <li><a href="#acknowledgements">Acknowledgements</a></li>
     </ol>
   </nav>
 
@@ -408,19 +408,14 @@ blockquote footer{margin-top:.5rem;font-size:.8125rem;color:var(--ink-3)}
       </table>
 
       <p class="summary">
-        I trained a machine learning model to locate individual diatom cells in microscope
-        images and count them, so that a dataset too large to sort by hand could be measured
-        automatically.
+        This project trains a machine learning model to locate individual diatom cells in
+        microscope images and count them, so that a dataset too large to sort by hand can be
+        measured automatically.
       </p>
       <p>
-        The lab was working on monitoring algal blooms. Blooms can hurt water quality and marine
-        life, so the lab tracks what is growing in the water and how much of it there is. My part
-        was the diatoms.
-      </p>
-      <p>
-        I want to study engineering, probably biomedical engineering. I took the internship to
-        see what research is actually like before picking a major. The hard part was balancing
-        schoolwork with getting the model to handle complicated diatom shapes.
+        The lab monitors algal blooms. Blooms can harm water quality and marine life, so the lab
+        tracks what is growing in the water and how much of it there is. Diatoms are the part of
+        that work covered here.
       </p>
     </section>
 
@@ -429,7 +424,7 @@ blockquote footer{margin-top:.5rem;font-size:.8125rem;color:var(--ink-3)}
       <p>
         Diatoms are microalgae. They live in oceans, waterways and soil, and they sit at the
         bottom of the aquatic food chain as primary producers. They make somewhere between
-        <strong>20% and 50% of the world&rsquo;s oxygen</strong>. The species I looked at included
+        <strong>20% and 50% of the world&rsquo;s oxygen</strong>. The species in this dataset include
         <em>Asterionellopsis glacialis</em>, <em>Eucampia</em> and <em>Lauderia</em>.
       </p>
       <p>
@@ -466,13 +461,13 @@ blockquote footer{margin-top:.5rem;font-size:.8125rem;color:var(--ink-3)}
       </table>
 
       <p>
-        Sorting that volume by hand does not work. It takes too long, and people get tired and
-        label things inconsistently. A trained model is faster and stays consistent.
+        Hand-sorting does not scale at that volume. It is slow, and annotators tire and label
+        inconsistently. A trained detector is faster and stays consistent.
       </p>
       <p>
-        So I built a centric diatom counter. I collected and uploaded the images, annotated about
-        1,700 of them by hand, and trained the model. It answers one question: how many cells are
-        in this picture?
+        The model here is a centric diatom counter. I collected and uploaded the images,
+        annotated roughly 1,700 of them by hand, and trained a detector on that set. It answers
+        one question: how many cells are in this image?
       </p>
     </section>
 
@@ -492,30 +487,30 @@ blockquote footer{margin-top:.5rem;font-size:.8125rem;color:var(--ink-3)}
           <tr>
             <th scope="row">v1</th>
             <td>95%</td>
-            <td>No predictions returned on the complex chain.</td>
+            <td>Returns no predictions on the complex chain.</td>
           </tr>
           <tr>
             <th scope="row">v2</th>
             <td>87.5%</td>
-            <td>Detected the cells at 53&ndash;76% confidence.</td>
+            <td>Detects the cells at 53&ndash;76% confidence.</td>
           </tr>
         </tbody>
       </table>
 
       <p>
-        Version 1 scored higher but was only good at the common shapes. Version 2 scored lower and
-        was the better model, because it actually handled the complicated ones. The headline
-        number went down while the model got more useful.
+        Version 1 scores higher, but only on the common shapes. Version 2 scores lower and is the
+        better model: it handles the complex chains that version 1 misses. The headline number
+        falls while the model becomes more useful.
       </p>
       <p>
-        The comparison below is the same image at the same threshold. Version 1 returned an empty
-        prediction list. Version 2 found the cells.
+        The comparison below uses the same image at the same threshold. Version 1 returns an empty
+        prediction list. Version 2 finds the cells.
       </p>
 
       <div class="pair">
         <figure>
           <button class="zoom" type="button" data-zoom="images/model-v1.jpg"
-                  data-caption="Version 1 on a chain of centric diatoms at a 50% confidence threshold. It returned an empty predictions list."
+                  data-caption="Version 1 on a chain of centric diatoms at a 50% confidence threshold. It returns an empty predictions list."
                   aria-label="Enlarge the Version 1 result">
             <img src="images/model-v1.jpg" width="1125" height="779" alt="Roboflow screenshot titled centric-diatom-counting/1 showing a grayscale chain of diatom cells with no boxes drawn on it, and a results panel reading predictions: empty list." loading="lazy">
           </button>
@@ -533,8 +528,8 @@ blockquote footer{margin-top:.5rem;font-size:.8125rem;color:var(--ink-3)}
 
       <h3>Limitations</h3>
       <p>
-        The model still needs training on more complex diatom shapes. Version 2 found most of the
-        cells in the test chain, not all of them.
+        The model needs further training on more complex diatom shapes. Version 2 detects most of
+        the cells in the test chain, not all of them.
       </p>
 
       <h3>Data availability</h3>
@@ -573,24 +568,29 @@ blockquote footer{margin-top:.5rem;font-size:.8125rem;color:var(--ink-3)}
       </figure>
       <figure>
         <img src="images/jcvi-campus.jpg" width="824" height="400" alt="An open-air concrete and glass corridor at the J. Craig Venter Institute at dusk, with gravel and moss landscaping below." loading="lazy">
-        <figcaption><b>Fig. 4</b> &mdash; The institute where I worked.</figcaption>
+        <figcaption><b>Fig. 4</b> &mdash; The J. Craig Venter Institute, where this work is being done.</figcaption>
       </figure>
     </section>
 
-    <section id="mentor">
-      <h2>Mentor <a class="anchor" href="#mentor" aria-label="Link to this section">#</a></h2>
+    <section id="acknowledgements">
+      <h2>Acknowledgements <a class="anchor" href="#acknowledgements" aria-label="Link to this section">#</a></h2>
       <p>
-        My mentor was Vivian. She was friendly and supportive from the start, and she knew
-        something about almost every topic I brought up, academic or not.
+        My mentor on this project is <strong>Vivian (Lin) Hou</strong>, a PhD student in Andrew
+        Allen&rsquo;s lab. She has been friendly and supportive from the start, and she knows
+        something about almost every topic I bring up, academic or not.
       </p>
       <p>
-        A lot of the internship was just working alongside her and talking. I shared my video game
-        obsessions with her, which she was very nice about. That is a big part of why the whole
-        thing was a good experience. She is the best professional role model I have had.
+        Much of this internship has been working alongside her and talking. I have shared my video
+        game obsessions with her, which she has been very nice about. That is a large part of why
+        the experience has been a good one. She is the best professional role model I have had.
+      </p>
+      <p>
+        I am a high school student planning to study engineering, probably biomedical engineering.
+        This internship is my first look at how research actually works.
       </p>
       <blockquote>
         <p>&ldquo;If you know what you want to do, great, then just specialize in it. But it doesn&rsquo;t hurt to explore your options.&rdquo;</p>
-        <footer>Vivian</footer>
+        <footer>Vivian (Lin) Hou</footer>
       </blockquote>
     </section>
 
