@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hunter John — Diatom Classification Using Machine Learning</title>
-<meta name="description" content="My 2024 high school internship at the J. Craig Venter Institute: training a machine learning model to find and count diatoms in microscope images.">
+<title>Diatom Classification Using Machine Learning — Hunter John</title>
+<meta name="description" content="My 2024 high school internship at the J. Craig Venter Institute: training a machine learning model to find and count diatoms in IFCB microscope images.">
 <meta name="author" content="Hunter John">
 <meta name="theme-color" content="#000000">
 
 <meta property="og:type" content="website">
-<meta property="og:title" content="Hunter John — Diatom Classification Using Machine Learning">
+<meta property="og:title" content="Diatom Classification Using Machine Learning — Hunter John">
 <meta property="og:description" content="Training a machine learning model to count diatoms in microscope images, as a high school intern at the J. Craig Venter Institute.">
 <meta property="og:image" content="images/diatoms.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Cellipse cx='16' cy='16' rx='5' ry='11' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M16 6.5v19' stroke='%23fff' stroke-width='1.2'/%3E%3Cg stroke='%23fff' stroke-width='.9' opacity='.75'%3E%3Cpath d='M11.6 11h8.8M11 13.5h10M11 16h10M11 18.5h10M11.6 21h8.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cellipse cx='16' cy='16' rx='5' ry='11' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Cpath d='M16 6.5v19' stroke='%23fff' stroke-width='1.2'/%3E%3Cg stroke='%23fff' stroke-width='.9' opacity='.75'%3E%3Cpath d='M11.6 11h8.8M11 13.5h10M11 16h10M11 18.5h10M11.6 21h8.8'/%3E%3C/g%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,345 +25,300 @@
    Tokens
    ============================================================ */
 :root{
-  /* SF Pro on Apple hardware, Inter everywhere else */
-  --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",
-         "Inter",system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,
+         "Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
 
-  --white:#ffffff;
-  --grey:#f5f5f7;
-  --black:#000000;
+  --paper:#ffffff;
+  --sunk:#f7f7f8;
 
   --ink:#1d1d1f;
-  --ink-2:#6e6e73;
+  --ink-2:#55565a;
   --ink-3:#86868b;
 
   --link:#0066cc;
-  --hairline:#d2d2d7;
+  --rule:#e2e2e5;
+  --rule-2:#d2d2d7;
 
-  --radius:12px;
-  --gutter:clamp(1.375rem,5vw,2.75rem);
-  --nav-h:48px;
-  --col:min(100%,980px);
-  --read:min(100%,680px);
+  --radius:6px;
+  --bar:44px;
+  --doc:44rem;
+  --toc:11.5rem;
+  --gutter:clamp(1.375rem,4vw,3rem);
+  --shell:calc(var(--toc) + var(--doc) + 4rem + 2 * var(--gutter));
 }
 
 *,*::before,*::after{box-sizing:border-box}
-
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 
 body{
   margin:0;
-  background:var(--white);
+  background:var(--paper);
   color:var(--ink);
   font-family:var(--font);
-  font-size:1.0625rem;
+  font-size:1rem;
   line-height:1.65;
-  letter-spacing:-.011em;
+  letter-spacing:-.009em;
   -webkit-font-smoothing:antialiased;
   overflow-x:hidden;
 }
 
 img{max-width:100%;height:auto;display:block}
-
-h1,h2{
-  margin:0;
-  font-weight:600;
-  letter-spacing:-.03em;
-  line-height:1.06;
-  text-wrap:balance;
-}
-
 a{color:var(--link);text-decoration:none}
 a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:3px}
 
-:focus-visible{outline:2px solid var(--link);outline-offset:4px;border-radius:4px}
+code,.mono{font-family:var(--mono);font-size:.875em;letter-spacing:0}
 
 .skip{
   position:absolute;left:-9999px;top:0;z-index:200;
-  background:var(--ink);color:#fff;padding:.7rem 1.1rem;
-  border-radius:0 0 8px 0;font-weight:500;
+  background:var(--ink);color:#fff;padding:.6rem 1rem;font-weight:500;
 }
 .skip:focus{left:0}
 
 /* ============================================================
-   Navigation
+   Top bar
    ============================================================ */
-.nav{
+.bar{
   position:fixed;inset:0 0 auto 0;z-index:100;
-  height:var(--nav-h);
+  height:var(--bar);
   display:flex;align-items:center;gap:1rem;
   padding-inline:var(--gutter);
-  background:rgba(0,0,0,0);
   backdrop-filter:saturate(180%) blur(20px);
   -webkit-backdrop-filter:saturate(180%) blur(20px);
-  transition:background-color .4s ease,box-shadow .4s ease;
+  transition:background-color .35s ease,box-shadow .35s ease;
 }
-.nav__brand{
-  font-size:.875rem;font-weight:600;letter-spacing:-.01em;
-  color:#fff;white-space:nowrap;flex:0 0 auto;
+.bar__title{
+  font-size:.8125rem;font-weight:500;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.nav__brand:hover{text-decoration:none;opacity:.75}
-.nav__sections{margin-left:auto;min-width:0}
-.nav__links{
-  display:flex;gap:1.65rem;list-style:none;margin:0;padding:0;
-  min-width:0;overflow-x:auto;
-  scrollbar-width:none;-ms-overflow-style:none;
+.bar__title:hover{text-decoration:none;opacity:.7}
+.bar__right{
+  margin-left:auto;flex:0 0 auto;
+  font-size:.8125rem;color:rgba(255,255,255,.72);
 }
-.nav__links::-webkit-scrollbar{display:none}
-.nav__links a{
-  font-size:.75rem;font-weight:400;
-  color:rgba(255,255,255,.8);white-space:nowrap;
-  transition:opacity .2s ease;
+.bar__right a{color:inherit}
+.bar[data-scrolled]{
+  background:rgba(255,255,255,.8);
+  box-shadow:0 0 0 .5px var(--rule-2);
 }
-.nav__links a:hover{text-decoration:none;color:#fff}
-.nav__links a[aria-current="true"]{color:#fff;font-weight:500}
-
-.nav[data-scrolled]{
-  background:rgba(255,255,255,.72);
-  box-shadow:0 0 0 .5px var(--hairline);
-}
-.nav[data-scrolled] .nav__brand{color:var(--ink)}
-.nav[data-scrolled] .nav__links a{color:var(--ink-2)}
-.nav[data-scrolled] .nav__links a:hover,
-.nav[data-scrolled] .nav__links a[aria-current="true"]{color:var(--ink)}
-
-@media (max-width:600px){
-  .nav__links{gap:1.2rem}
-  .nav__links a{font-size:.6875rem}
-}
-@media (max-width:420px){.nav__brand{display:none}}
+.bar[data-scrolled] .bar__title{color:var(--ink)}
+.bar[data-scrolled] .bar__right{color:var(--ink-3)}
 
 /* ============================================================
-   Hero
+   Cover
    ============================================================ */
-.hero{
+.cover{
   position:relative;
-  min-height:min(100svh,940px);
-  display:grid;place-items:center;
-  padding:calc(var(--nav-h) + 3rem) var(--gutter) 5rem;
-  background:var(--black);
-  overflow:hidden;
-  text-align:center;
-  color:#fff;
+  min-height:min(74svh,640px);
+  display:grid;align-content:end;
+  padding:calc(var(--bar) + 4rem) var(--gutter) clamp(2.25rem,5vh,3.25rem);
+  background:#000;overflow:hidden;color:#fff;
 }
-.hero__bg{
+.cover__bg{
   position:absolute;inset:0;z-index:0;
   width:100%;height:100%;object-fit:cover;object-position:center 45%;
-  opacity:.9;
 }
-.hero::after{
+.cover::after{
   content:"";position:absolute;inset:0;z-index:1;
-  background:radial-gradient(120% 90% at 50% 45%,rgba(0,0,0,.28) 0%,rgba(0,0,0,.62) 55%,rgba(0,0,0,.88) 100%);
+  background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.35) 38%,rgba(0,0,0,.88));
 }
-.hero__inner{position:relative;z-index:2;max-width:56rem}
-.hero h1{
-  font-size:clamp(2.6rem,7.5vw,5.25rem);
-  letter-spacing:-.035em;
-  margin-bottom:1.25rem;
+.cover__inner{
+  position:relative;z-index:2;
+  width:min(100%,var(--shell));
+  margin-inline:auto;
 }
-.hero__lede{
-  margin:0 auto;
-  max-width:34ch;
-  font-size:clamp(1.125rem,1rem + .7vw,1.625rem);
-  line-height:1.4;
-  letter-spacing:-.015em;
-  color:rgba(255,255,255,.82);
+.cover h1{
+  margin:0 0 .85rem;
+  font-size:clamp(1.75rem,1.3rem + 2.2vw,2.875rem);
+  font-weight:600;letter-spacing:-.028em;line-height:1.12;
+  max-width:24ch;
 }
-.hero__cue{
-  position:absolute;z-index:2;left:50%;bottom:2.25rem;
-  transform:translateX(-50%);
-  width:20px;height:34px;
-  border:1.5px solid rgba(255,255,255,.4);
-  border-radius:11px;
+.cover p{
+  margin:0;max-width:52ch;
+  font-size:1.0625rem;line-height:1.5;
+  color:rgba(255,255,255,.78);
 }
-.hero__cue::after{
-  content:"";position:absolute;left:50%;top:7px;
-  width:2px;height:6px;border-radius:1px;
-  background:rgba(255,255,255,.75);
-  transform:translateX(-50%);
-  animation:cue 2s ease-in-out infinite;
-}
-@keyframes cue{
-  0%,100%{opacity:0;transform:translate(-50%,0)}
-  40%{opacity:1}
-  80%{opacity:0;transform:translate(-50%,11px)}
-}
-@media (max-height:620px){.hero__cue{display:none}}
 
 /* ============================================================
-   Sections
+   Document layout
    ============================================================ */
-.section{
-  padding:clamp(4.5rem,11vh,8rem) var(--gutter);
-  scroll-margin-top:var(--nav-h);
+.layout{
+  width:min(100%,var(--shell));
+  margin-inline:auto;
+  padding:clamp(2.5rem,5vh,4rem) var(--gutter) 5rem;
+  display:grid;
+  gap:0 4rem;
 }
-.section--grey{background:var(--grey)}
-.wrap{width:var(--col);margin-inline:auto}
-
-.intro{
-  width:var(--read);margin-inline:auto;
-  text-align:center;
-  margin-bottom:clamp(2.5rem,5vw,4rem);
-}
-.eyebrow{
-  margin:0 0 .75rem;
-  font-size:.875rem;font-weight:600;letter-spacing:-.005em;
-  color:var(--link);
-}
-.intro h2{font-size:clamp(1.9rem,1.4rem + 2.4vw,3.25rem)}
-.intro p{
-  margin:1.1rem auto 0;
-  font-size:clamp(1.0625rem,1rem + .35vw,1.3125rem);
-  line-height:1.5;
-  letter-spacing:-.015em;
-  color:var(--ink-2);
+@media (min-width:1000px){
+  .layout{grid-template-columns:var(--toc) minmax(0,1fr);align-items:start}
 }
 
-.prose{width:var(--read);margin-inline:auto}
-.prose p{margin:0 0 1.2em}
-.prose p:last-child{margin-bottom:0}
-.prose strong{font-weight:600}
-.prose em{font-style:italic}
-.prose ul{margin:0 0 1.2em;padding-left:1.3rem;color:var(--ink)}
-.prose li{margin-bottom:.2rem}
+/* Contents sidebar */
+.toc{
+  margin-bottom:2.75rem;
+  padding-bottom:1.5rem;
+  border-bottom:1px solid var(--rule);
+}
+@media (min-width:1000px){
+  .toc{
+    position:sticky;top:calc(var(--bar) + 2rem);
+    margin:0;padding:0;border:0;
+  }
+}
+.toc h2{
+  margin:0 0 .85rem;
+  font-size:.6875rem;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);
+}
+.toc ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+.toc li{counter-increment:toc}
+.toc a{
+  display:flex;gap:.6rem;
+  padding:.3rem 0;
+  font-size:.875rem;color:var(--ink-2);
+}
+.toc a::before{
+  content:counter(toc,decimal-leading-zero);
+  font-family:var(--mono);font-size:.75rem;
+  color:var(--ink-3);flex:0 0 auto;
+}
+.toc a:hover{color:var(--ink);text-decoration:none}
+.toc a[aria-current="true"]{color:var(--link);font-weight:500}
+.toc a[aria-current="true"]::before{color:var(--link)}
 
 /* ============================================================
-   Media
+   Document body
    ============================================================ */
-.figure{margin:clamp(2.5rem,5vw,3.5rem) auto 0;width:var(--col)}
-.figure--read{width:var(--read)}
-.figure img{width:100%;border-radius:var(--radius)}
-.figure figcaption{
-  margin:1rem auto 0;max-width:62ch;
-  font-size:.875rem;line-height:1.5;color:var(--ink-3);
-  text-align:center;
+.doc{min-width:0;max-width:var(--doc)}
+
+.doc section+section{margin-top:clamp(3rem,6vh,4.5rem)}
+.doc section{scroll-margin-top:calc(var(--bar) + 1.5rem)}
+
+.doc h2{
+  margin:0 0 1.1rem;
+  font-size:1.375rem;font-weight:600;letter-spacing:-.021em;line-height:1.25;
+  scroll-margin-top:calc(var(--bar) + 1.5rem);
 }
+.doc h3{
+  margin:2rem 0 .65rem;
+  font-size:1rem;font-weight:600;letter-spacing:-.012em;
+}
+.doc p{margin:0 0 1.05em;color:var(--ink)}
+.doc p:last-child{margin-bottom:0}
+.doc strong{font-weight:600}
+.doc em{font-style:italic}
+.doc ul{margin:0 0 1.05em;padding-left:1.15rem;color:var(--ink)}
+.doc li{margin-bottom:.15rem}
+
+.summary{
+  font-size:1.0625rem;line-height:1.6;color:var(--ink-2);
+}
+
+/* Anchor affordance, documentation-style */
+.anchor{
+  margin-left:.4rem;
+  font-family:var(--mono);font-size:.8em;font-weight:400;
+  color:var(--ink-3);opacity:0;
+  transition:opacity .15s ease;
+}
+h2:hover .anchor,.anchor:focus-visible{opacity:1;text-decoration:none}
+
+/* ============================================================
+   Key/value tables — frontmatter and dataset facts
+   ============================================================ */
+.facts{
+  width:100%;border-collapse:collapse;
+  margin:0 0 1.25rem;
+  font-size:.9375rem;
+}
+.facts th,.facts td{
+  text-align:left;padding:.55rem 1rem .55rem 0;
+  border-bottom:1px solid var(--rule);
+  vertical-align:baseline;
+}
+.facts tr:first-child th,.facts tr:first-child td{border-top:1px solid var(--rule)}
+.facts th{
+  font-weight:400;color:var(--ink-3);
+  width:11.5rem;white-space:nowrap;
+}
+.facts td{color:var(--ink)}
+.facts td.mono{font-variant-numeric:tabular-nums}
+
+/* Comparison table */
+.data{
+  width:100%;border-collapse:collapse;
+  margin:1.25rem 0;font-size:.9375rem;
+}
+.data caption{
+  text-align:left;font-size:.8125rem;color:var(--ink-3);
+  padding-bottom:.65rem;
+}
+.data th,.data td{
+  text-align:left;padding:.6rem 1rem .6rem 0;
+  border-bottom:1px solid var(--rule);vertical-align:baseline;
+}
+.data thead th{
+  font-size:.75rem;font-weight:500;color:var(--ink-3);
+  letter-spacing:.02em;border-bottom:1px solid var(--rule-2);
+}
+.data tbody th{font-family:var(--mono);font-weight:400;white-space:nowrap}
+.data td:first-of-type{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.data td{color:var(--ink-2)}
+@media (max-width:620px){
+  .data,.facts{font-size:.875rem}
+  .facts th{width:auto}
+}
+
+/* ============================================================
+   Figures
+   ============================================================ */
+figure{margin:1.75rem 0}
+figure img{width:100%;border-radius:var(--radius);background:var(--sunk)}
+figcaption{
+  margin-top:.65rem;
+  font-size:.8125rem;line-height:1.5;color:var(--ink-3);
+}
+figcaption b{font-weight:600;color:var(--ink-2)}
 
 .zoom{
   display:block;width:100%;padding:0;border:0;background:none;
   cursor:zoom-in;border-radius:var(--radius);
   -webkit-tap-highlight-color:transparent;
 }
-.zoom img{transition:transform .5s cubic-bezier(.22,.9,.3,1)}
-.zoom:hover img{transform:scale(1.012)}
+.zoom img{transition:opacity .3s ease}
+.zoom:hover img{opacity:.9}
 
-.grid{
-  display:grid;gap:clamp(1.5rem,3vw,2.5rem);
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));
-  margin:clamp(2.5rem,5vw,3.5rem) 0 0;
-  list-style:none;padding:0;
+.pair{
+  display:grid;gap:1.5rem;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
+  margin:1.75rem 0;
 }
-.grid--pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr))}
-.grid>li{margin:0}
-.grid .figure{margin:0;width:100%}
-.grid .figure img{aspect-ratio:3/2;object-fit:cover}
-
-/* ============================================================
-   Numbers — KPI row, no boxes, figures in text ink
-   ============================================================ */
-.stats{
-  display:grid;gap:clamp(2.5rem,5vw,3rem) 2rem;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));
-  width:var(--col);margin:0 auto;
-  list-style:none;padding:0;
-  text-align:center;
-}
-.stats__value{
-  display:block;
-  font-size:clamp(2.75rem,2rem + 2.6vw,4rem);
-  font-weight:600;
-  letter-spacing:-.04em;
-  line-height:1;
-  font-variant-numeric:tabular-nums;
-  color:var(--ink);
-}
-.stats__label{
-  display:block;margin-top:.7rem;
-  font-size:.9375rem;line-height:1.4;color:var(--ink-2);
-}
-
-/* ============================================================
-   Table
-   ============================================================ */
-.table-wrap{width:var(--read);margin:clamp(2.5rem,5vw,3.5rem) auto 0}
-table{width:100%;border-collapse:collapse;font-size:1rem}
-caption{
-  text-align:center;
-  font-size:.875rem;color:var(--ink-3);
-  padding-bottom:1.1rem;
-}
-th,td{text-align:left;padding:1rem .75rem;vertical-align:baseline}
-th:first-child,td:first-child{padding-left:0}
-th:last-child,td:last-child{padding-right:0}
-thead th{
-  font-size:.8125rem;font-weight:500;color:var(--ink-3);
-  padding-bottom:.6rem;border-bottom:1px solid var(--hairline);
-}
-tbody tr+tr th,tbody tr+tr td{border-top:1px solid var(--hairline)}
-tbody th{font-weight:600;white-space:nowrap}
-td{color:var(--ink-2)}
-.num{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
-@media (max-width:600px){
-  table{font-size:.9375rem}
-  th,td{padding:.8rem .5rem}
-}
-
-/* ============================================================
-   Call to action
-   ============================================================ */
-.cta{text-align:center;margin-top:clamp(2.25rem,4vw,3rem)}
-.cta a{
-  font-size:1.0625rem;
-  display:inline-flex;align-items:center;gap:.4rem;
-}
-.cta a:hover{text-decoration:none;opacity:.75}
-.cta svg{width:13px;height:13px}
+.pair figure{margin:0}
+.pair img{aspect-ratio:3/2;object-fit:cover}
 
 /* ============================================================
    Quote
    ============================================================ */
-.quote{
-  width:var(--read);margin:clamp(2.5rem,5vw,3.5rem) auto 0;
-  text-align:center;
+blockquote{
+  margin:1.75rem 0 0;padding-left:1.1rem;
+  border-left:2px solid var(--rule-2);
 }
-.quote p{
-  margin:0;
-  font-size:clamp(1.25rem,1.1rem + .8vw,1.75rem);
-  line-height:1.4;letter-spacing:-.02em;font-weight:500;
-}
-.quote footer{margin-top:1rem;font-size:.9375rem;color:var(--ink-3)}
-
-/* ============================================================
-   Details — the metadata, relocated out of the hero
-   ============================================================ */
-.details{
-  display:grid;gap:2.5rem 2rem;
-  grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));
-  width:var(--col);margin:0 auto;
-}
-.details dt{
-  font-size:.8125rem;color:var(--ink-3);margin-bottom:.4rem;
-}
-.details dd{
-  margin:0;font-size:1.0625rem;font-weight:500;letter-spacing:-.015em;
-}
+blockquote p{margin:0;color:var(--ink-2)}
+blockquote footer{margin-top:.5rem;font-size:.8125rem;color:var(--ink-3)}
 
 /* ============================================================
    Footer
    ============================================================ */
 .footer{
-  padding:2.75rem var(--gutter) 3.25rem;
-  background:var(--grey);
-  border-top:1px solid var(--hairline);
+  border-top:1px solid var(--rule);
+  background:var(--sunk);
+  padding:2rem var(--gutter) 2.5rem;
 }
 .footer__inner{
-  width:var(--col);margin-inline:auto;
-  display:grid;gap:1rem 2rem;
-  font-size:.75rem;line-height:1.6;color:var(--ink-3);
-}
-@media (min-width:700px){
-  .footer__inner{grid-template-columns:1fr auto;align-items:center}
-  .footer__meta{text-align:right}
+  width:min(100%,var(--shell));
+  margin-inline:auto;
+  font-size:.75rem;line-height:1.7;color:var(--ink-3);
 }
 .footer p{margin:0}
 .footer a{color:var(--ink-2)}
@@ -373,48 +328,36 @@ td{color:var(--ink-2)}
    ============================================================ */
 .lightbox{
   border:0;padding:0;background:transparent;overflow:visible;
-  max-width:min(94vw,1400px);max-height:92svh;
+  max-width:min(94vw,1300px);max-height:92svh;
 }
-.lightbox::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(20px)}
+.lightbox::backdrop{background:rgba(0,0,0,.7);backdrop-filter:blur(16px)}
 .lightbox img{
   width:auto;max-width:100%;max-height:82svh;
   margin-inline:auto;border-radius:var(--radius);
 }
 .lightbox__close{
-  position:absolute;top:-2.75rem;right:0;
-  width:30px;height:30px;
-  display:grid;place-items:center;
+  position:absolute;top:-2.4rem;right:0;
+  width:26px;height:26px;display:grid;place-items:center;
   border:0;border-radius:50%;
-  background:rgba(255,255,255,.18);
-  color:#fff;font-size:1rem;line-height:1;cursor:pointer;
-  font-family:var(--font);
+  background:rgba(255,255,255,.2);color:#fff;
+  font-family:var(--font);font-size:.9rem;line-height:1;cursor:pointer;
 }
-.lightbox__close:hover{background:rgba(255,255,255,.3)}
+.lightbox__close:hover{background:rgba(255,255,255,.32)}
 .lightbox figcaption{
-  margin-top:1rem;font-size:.875rem;
-  color:rgba(255,255,255,.8);text-align:center;
+  margin-top:.75rem;color:rgba(255,255,255,.75);text-align:center;
 }
-
-/* ============================================================
-   Motion
-   ============================================================ */
-.reveal{
-  opacity:0;transform:translateY(14px);
-  transition:opacity .8s cubic-bezier(.22,.9,.3,1),transform .8s cubic-bezier(.22,.9,.3,1);
-}
-.reveal.is-in{opacity:1;transform:none}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
-  .reveal{opacity:1;transform:none}
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 
 @media print{
-  .nav,.hero__cue,.lightbox{display:none}
-  .hero{min-height:auto;background:none;color:#000}
-  .hero::after,.hero__bg{display:none}
-  body{color:#000}
+  .bar,.toc,.lightbox{display:none}
+  .cover{min-height:auto;background:none;color:#000;padding:0 0 1rem}
+  .cover::after,.cover__bg{display:none}
+  .layout{display:block;padding:0}
+  body{font-size:11pt}
 }
 </style>
 </head>
@@ -422,127 +365,79 @@ td{color:var(--ink-2)}
 
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="nav" id="nav">
-  <a class="nav__brand" href="#top">Hunter John</a>
-  <nav class="nav__sections" aria-label="Sections">
-    <ul class="nav__links">
+<header class="bar" id="bar">
+  <a class="bar__title" href="#top">Diatom classification using machine learning</a>
+  <span class="bar__right">Hunter John</span>
+</header>
+
+<section class="cover" id="top">
+  <img class="cover__bg" src="images/ocean-hero.jpg" alt="" width="2400" height="1617" fetchpriority="high" decoding="async">
+  <div class="cover__inner">
+    <h1>Diatom classification using machine learning</h1>
+    <p>Training a model to find and count diatoms in IFCB microscope images, at the J. Craig Venter Institute.</p>
+  </div>
+</section>
+
+<div class="layout">
+
+  <nav class="toc" aria-label="Contents">
+    <h2>Contents</h2>
+    <ol>
       <li><a href="#overview">Overview</a></li>
-      <li><a href="#project">Project</a></li>
+      <li><a href="#background">Background</a></li>
+      <li><a href="#method">Method</a></li>
       <li><a href="#results">Results</a></li>
       <li><a href="#figures">Figures</a></li>
       <li><a href="#mentor">Mentor</a></li>
-    </ul>
+    </ol>
   </nav>
-</header>
 
-<main id="main">
+  <main class="doc" id="main">
 
-  <section class="hero" id="top">
-    <img class="hero__bg" src="images/ocean-hero.jpg" alt="" width="2400" height="1617" fetchpriority="high" decoding="async">
-    <div class="hero__inner">
-      <h1>Diatom classification using machine learning</h1>
-      <p class="hero__lede">I trained a model to find and count diatoms in microscope images.</p>
-    </div>
-    <span class="hero__cue" aria-hidden="true"></span>
-  </section>
+    <section id="overview">
+      <h2>Overview <a class="anchor" href="#overview" aria-label="Link to this section">#</a></h2>
 
-  <section class="section" id="overview">
-    <div class="wrap">
-      <div class="intro reveal">
-        <p class="eyebrow">Overview</p>
-        <h2>A summer inside a genomics institute</h2>
-        <p>In 2024, while I was in high school, I interned at the J. Craig Venter Institute.</p>
-      </div>
+      <table class="facts">
+        <tbody>
+          <tr><th scope="row">Author</th><td>Hunter John</td></tr>
+          <tr><th scope="row">Institution</th><td>J. Craig Venter Institute</td></tr>
+          <tr><th scope="row">Year</th><td>2024</td></tr>
+          <tr><th scope="row">Role</th><td>High school intern</td></tr>
+          <tr><th scope="row">Tools</th><td>Roboflow, Imaging FlowCytobot (IFCB)</td></tr>
+        </tbody>
+      </table>
 
-      <div class="prose reveal">
-        <p>
-          The lab was working on monitoring algal blooms. Blooms can hurt water quality and
-          marine life, so the lab tracks what is growing in the water and how much of it there is.
-        </p>
-        <p>
-          My part was the diatoms. I trained a machine learning model to find them in microscope
-          images and count them.
-        </p>
-        <p>
-          I want to study engineering, probably biomedical engineering. I took the internship to
-          see what research is actually like before picking a major.
-        </p>
-        <p>
-          The hard part was balancing schoolwork with getting the model to handle complicated
-          diatom shapes. I got a lot better at managing my time.
-        </p>
-      </div>
+      <p class="summary">
+        I trained a machine learning model to locate individual diatom cells in microscope
+        images and count them, so that a dataset too large to sort by hand could be measured
+        automatically.
+      </p>
+      <p>
+        The lab was working on monitoring algal blooms. Blooms can hurt water quality and marine
+        life, so the lab tracks what is growing in the water and how much of it there is. My part
+        was the diatoms.
+      </p>
+      <p>
+        I want to study engineering, probably biomedical engineering. I took the internship to
+        see what research is actually like before picking a major. The hard part was balancing
+        schoolwork with getting the model to handle complicated diatom shapes.
+      </p>
+    </section>
 
-      <figure class="figure figure--read reveal">
-        <img src="images/jcvi-campus.jpg" width="824" height="400" alt="An open-air concrete and glass corridor at the J. Craig Venter Institute at dusk, with gravel and moss landscaping below." loading="lazy">
-        <figcaption>The institute where I worked.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section class="section section--grey">
-    <div class="wrap">
-      <div class="intro reveal">
-        <p class="eyebrow">By the numbers</p>
-        <h2>A million images, and no time to sort them</h2>
-      </div>
-      <ul class="stats reveal">
-        <li>
-          <span class="stats__value">30,000</span>
-          <span class="stats__label">Images per hour from the instrument</span>
-        </li>
-        <li>
-          <span class="stats__value">1M+</span>
-          <span class="stats__label">Images in the dataset</span>
-        </li>
-        <li>
-          <span class="stats__value">1,700</span>
-          <span class="stats__label">Images I annotated by hand</span>
-        </li>
-        <li>
-          <span class="stats__value">87.5%</span>
-          <span class="stats__label">Accuracy of the final model</span>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="section" id="project">
-    <div class="wrap">
-      <div class="intro reveal">
-        <p class="eyebrow">The project</p>
-        <h2>Counting diatoms</h2>
-        <p>Diatoms make somewhere between 20% and 50% of the world&rsquo;s oxygen. Knowing how many are in the water tells you how the whole system is doing.</p>
-      </div>
-
-      <div class="prose reveal">
-        <p>
-          Diatoms are microalgae. They live in oceans, waterways and soil, and they sit at the
-          bottom of the aquatic food chain as primary producers. The ones I looked at included
-          <em>Asterionellopsis glacialis</em>, <em>Eucampia</em> and <em>Lauderia</em>.
-        </p>
-        <p>
-          The lab photographs them with an <strong>Imaging FlowCytobot</strong>, or IFCB. It draws
-          in water samples and photographs particles as they pass through a laser beam, at about
-          30,000 images an hour. The dataset was over a million images.
-        </p>
-        <p>
-          Sorting that by hand does not work. It takes too long, and people get tired and label
-          things inconsistently. A trained model is faster and stays consistent.
-        </p>
-        <p>
-          So I built a centric diatom counter in <strong>Roboflow</strong>. It answers one
-          question: how many cells are in this picture? That number matters because cell count is
-          tied to how the diatoms survive, get nutrients, avoid predators and move in the water,
-          and how all of that lines up with environmental conditions.
-        </p>
-        <p>
-          I collected and uploaded the images, annotated about 1,700 of them by hand, and trained
-          the model.
-        </p>
-      </div>
-
-      <figure class="figure figure--read reveal">
+    <section id="background">
+      <h2>Background <a class="anchor" href="#background" aria-label="Link to this section">#</a></h2>
+      <p>
+        Diatoms are microalgae. They live in oceans, waterways and soil, and they sit at the
+        bottom of the aquatic food chain as primary producers. They make somewhere between
+        <strong>20% and 50% of the world&rsquo;s oxygen</strong>. The species I looked at included
+        <em>Asterionellopsis glacialis</em>, <em>Eucampia</em> and <em>Lauderia</em>.
+      </p>
+      <p>
+        Cell count is the measurement that matters. It is tied to how the diatoms survive, get
+        nutrients, avoid predators and move in the water, and how all of that lines up with
+        environmental conditions.
+      </p>
+      <figure>
         <button class="zoom" type="button" data-zoom="images/diatoms.jpg"
                 data-caption="Diatoms under the microscope."
                 aria-label="Enlarge the diatom microscopy image">
@@ -550,200 +445,162 @@ td{color:var(--ink-2)}
         </button>
         <figcaption>Different species have different shapes, which is what makes them possible to tell apart.</figcaption>
       </figure>
-    </div>
-  </section>
+    </section>
 
-  <section class="section section--grey" id="results">
-    <div class="wrap">
-      <div class="intro reveal">
-        <p class="eyebrow">Results</p>
-        <h2>The lower score was the better model</h2>
-        <p>Version 1 scored higher. Version 2 was the one that actually worked.</p>
-      </div>
-
-      <div class="prose reveal">
-        <p>
-          Version 1 scored 95%. It was good at the common shapes and bad at the complicated ones.
-        </p>
-        <p>
-          Version 2 scored 87.5%. The score went down, but it was the better model, because it
-          actually handled the complicated shapes.
-        </p>
-        <p>
-          You can see it below. Same image, same 50% confidence setting. Version 1 returned no
-          predictions at all. Version 2 found the cells. It still needs training on more complex
-          diatom shapes.
-        </p>
-      </div>
-
-      <div class="table-wrap reveal">
-        <table>
-          <caption>Model versions</caption>
-          <thead>
-            <tr>
-              <th scope="col">Version</th>
-              <th scope="col">Score</th>
-              <th scope="col">On the test image</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">1</th>
-              <td class="num">95%</td>
-              <td>No predictions on the complex chain.</td>
-            </tr>
-            <tr>
-              <th scope="row">2</th>
-              <td class="num">87.5%</td>
-              <td>Found the cells at 53&ndash;76% confidence.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <ul class="grid grid--pair reveal">
-        <li>
-          <figure class="figure">
-            <button class="zoom" type="button" data-zoom="images/model-v1.jpg"
-                    data-caption="Version 1 on a chain of centric diatoms at a 50% confidence threshold. It returned an empty predictions list."
-                    aria-label="Enlarge the Version 1 result">
-              <img src="images/model-v1.jpg" width="1125" height="779" alt="Roboflow screenshot titled centric-diatom-counting/1 showing a grayscale chain of diatom cells with no boxes drawn on it, and a results panel reading predictions: empty list." loading="lazy">
-            </button>
-            <figcaption>Version 1 &mdash; no predictions at all on this image.</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure class="figure">
-            <button class="zoom" type="button" data-zoom="images/model-v2.jpg"
-                    data-caption="Version 2 on the same image at the same threshold, boxing individual cells at 53% to 76% confidence."
-                    aria-label="Enlarge the Version 2 result">
-              <img src="images/model-v2.jpg" width="1120" height="777" alt="Roboflow screenshot titled centric-diatom-counting/2 showing the same grayscale diatom chain with yellow boxes labeled cells at 76, 72, 69, 60, 56 and 53 percent confidence, and a results panel listing the detections." loading="lazy">
-            </button>
-            <figcaption>Version 2 &mdash; same image, same settings. It found the cells.</figcaption>
-          </figure>
-        </li>
-      </ul>
-
-      <p class="cta reveal">
-        <a href="https://universe.roboflow.com/allen-lab-mzqbb/centric-diatom-counting/dataset/2"
-           target="_blank" rel="noopener">
-          View the dataset on Roboflow Universe
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-            <path d="M9 5l7 7-7 7"/>
-          </svg>
-        </a>
+    <section id="method">
+      <h2>Method <a class="anchor" href="#method" aria-label="Link to this section">#</a></h2>
+      <p>
+        The lab photographs water samples with an <strong>Imaging FlowCytobot</strong> (IFCB). It
+        draws in a sample and photographs particles as they pass through a laser beam.
       </p>
-    </div>
-  </section>
 
-  <section class="section" id="figures">
-    <div class="wrap">
-      <div class="intro reveal">
-        <p class="eyebrow">Figures</p>
-        <h2>From the project</h2>
+      <table class="facts">
+        <tbody>
+          <tr><th scope="row">Capture rate</th><td class="mono">~30,000 images / hour</td></tr>
+          <tr><th scope="row">Dataset size</th><td class="mono">&gt; 1,000,000 images</td></tr>
+          <tr><th scope="row">Annotated by hand</th><td class="mono">~1,700 images</td></tr>
+          <tr><th scope="row">Task</th><td>Object detection &mdash; locate and count cells</td></tr>
+          <tr><th scope="row">Class</th><td><code>cells</code></td></tr>
+          <tr><th scope="row">Platform</th><td>Roboflow</td></tr>
+        </tbody>
+      </table>
+
+      <p>
+        Sorting that volume by hand does not work. It takes too long, and people get tired and
+        label things inconsistently. A trained model is faster and stays consistent.
+      </p>
+      <p>
+        So I built a centric diatom counter. I collected and uploaded the images, annotated about
+        1,700 of them by hand, and trained the model. It answers one question: how many cells are
+        in this picture?
+      </p>
+    </section>
+
+    <section id="results">
+      <h2>Results <a class="anchor" href="#results" aria-label="Link to this section">#</a></h2>
+
+      <table class="data">
+        <caption>Trained versions, evaluated at a 50% confidence threshold</caption>
+        <thead>
+          <tr>
+            <th scope="col">Version</th>
+            <th scope="col">Score</th>
+            <th scope="col">On the test image</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">v1</th>
+            <td>95%</td>
+            <td>No predictions returned on the complex chain.</td>
+          </tr>
+          <tr>
+            <th scope="row">v2</th>
+            <td>87.5%</td>
+            <td>Detected the cells at 53&ndash;76% confidence.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        Version 1 scored higher but was only good at the common shapes. Version 2 scored lower and
+        was the better model, because it actually handled the complicated ones. The headline
+        number went down while the model got more useful.
+      </p>
+      <p>
+        The comparison below is the same image at the same threshold. Version 1 returned an empty
+        prediction list. Version 2 found the cells.
+      </p>
+
+      <div class="pair">
+        <figure>
+          <button class="zoom" type="button" data-zoom="images/model-v1.jpg"
+                  data-caption="Version 1 on a chain of centric diatoms at a 50% confidence threshold. It returned an empty predictions list."
+                  aria-label="Enlarge the Version 1 result">
+            <img src="images/model-v1.jpg" width="1125" height="779" alt="Roboflow screenshot titled centric-diatom-counting/1 showing a grayscale chain of diatom cells with no boxes drawn on it, and a results panel reading predictions: empty list." loading="lazy">
+          </button>
+          <figcaption><b>v1</b> &mdash; no predictions on this image.</figcaption>
+        </figure>
+        <figure>
+          <button class="zoom" type="button" data-zoom="images/model-v2.jpg"
+                  data-caption="Version 2 on the same image at the same threshold, boxing individual cells at 53% to 76% confidence."
+                  aria-label="Enlarge the Version 2 result">
+            <img src="images/model-v2.jpg" width="1120" height="777" alt="Roboflow screenshot titled centric-diatom-counting/2 showing the same grayscale diatom chain with yellow boxes labeled cells at 76, 72, 69, 60, 56 and 53 percent confidence, and a results panel listing the detections." loading="lazy">
+          </button>
+          <figcaption><b>v2</b> &mdash; same image, same settings. Cells detected.</figcaption>
+        </figure>
       </div>
 
-      <ul class="grid reveal">
-        <li>
-          <figure class="figure">
-            <button class="zoom" type="button" data-zoom="images/ifcb-diatom.jpg"
-                    data-caption="A chain of centric diatoms as the IFCB photographed it."
-                    aria-label="Enlarge the IFCB diatom image">
-              <img src="images/ifcb-diatom.jpg" width="800" height="530" alt="Grayscale image of a chain of centric diatom cells with long thin spines, captured by the Imaging FlowCytobot." loading="lazy">
-            </button>
-            <figcaption>A chain of centric diatoms, straight off the instrument.</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure class="figure">
-            <button class="zoom" type="button" data-zoom="images/roboflow-dataset.jpg"
-                    data-caption="Part of the annotated dataset in Roboflow."
-                    aria-label="Enlarge the dataset screenshot">
-              <img src="images/roboflow-dataset.jpg" width="1151" height="791" alt="Roboflow screenshot showing a grid of dozens of small grayscale diatom images, each with green annotation boxes drawn on the cells." loading="lazy">
-            </button>
-            <figcaption>Part of the dataset after annotating.</figcaption>
-          </figure>
-        </li>
-        <li>
-          <figure class="figure">
-            <button class="zoom" type="button" data-zoom="images/roboflow-annotating.jpg"
-                    data-caption="Annotating a diatom chain one cell at a time in Roboflow."
-                    aria-label="Enlarge the annotation screenshot">
-              <img src="images/roboflow-annotating.jpg" width="1400" height="900" alt="Roboflow annotation tool with a zoomed-in diatom chain, each cell enclosed in its own yellow labeling box." loading="lazy">
-            </button>
-            <figcaption>Annotating a chain, one cell at a time.</figcaption>
-          </figure>
-        </li>
-      </ul>
-    </div>
-  </section>
+      <h3>Limitations</h3>
+      <p>
+        The model still needs training on more complex diatom shapes. Version 2 found most of the
+        cells in the test chain, not all of them.
+      </p>
 
-  <section class="section section--grey" id="mentor">
-    <div class="wrap">
-      <div class="intro reveal">
-        <p class="eyebrow">My mentor</p>
-        <h2>Working with Vivian</h2>
-      </div>
+      <h3>Data availability</h3>
+      <p>
+        Version 2 and its annotations are published:
+        <a href="https://universe.roboflow.com/allen-lab-mzqbb/centric-diatom-counting/dataset/2"
+           target="_blank" rel="noopener">centric-diatom-counting on Roboflow Universe</a>.
+      </p>
+    </section>
 
-      <div class="prose reveal">
-        <p>
-          My mentor was Vivian. She was friendly and supportive from the start, and she knew
-          something about almost every topic I brought up, academic or not.
-        </p>
-        <p>
-          A lot of the internship was just working alongside her and talking. I shared my video
-          game obsessions with her, which she was very nice about. That is a big part of why the
-          whole thing was a good experience.
-        </p>
-        <p>
-          She is the best professional role model I have had. If I end up knowing half as much as
-          she does, I will be happy.
-        </p>
-      </div>
+    <section id="figures">
+      <h2>Figures <a class="anchor" href="#figures" aria-label="Link to this section">#</a></h2>
+      <figure>
+        <button class="zoom" type="button" data-zoom="images/ifcb-diatom.jpg"
+                data-caption="A chain of centric diatoms as the IFCB photographed it."
+                aria-label="Enlarge the IFCB diatom image">
+          <img src="images/ifcb-diatom.jpg" width="800" height="530" alt="Grayscale image of a chain of centric diatom cells with long thin spines, captured by the Imaging FlowCytobot." loading="lazy">
+        </button>
+        <figcaption><b>Fig. 1</b> &mdash; A chain of centric diatoms, straight off the instrument. This is the kind of image the model reads.</figcaption>
+      </figure>
+      <figure>
+        <button class="zoom" type="button" data-zoom="images/roboflow-dataset.jpg"
+                data-caption="Part of the annotated dataset in Roboflow."
+                aria-label="Enlarge the dataset screenshot">
+          <img src="images/roboflow-dataset.jpg" width="1151" height="791" alt="Roboflow screenshot showing a grid of dozens of small grayscale diatom images, each with green annotation boxes drawn on the cells." loading="lazy">
+        </button>
+        <figcaption><b>Fig. 2</b> &mdash; Part of the dataset after annotating.</figcaption>
+      </figure>
+      <figure>
+        <button class="zoom" type="button" data-zoom="images/roboflow-annotating.jpg"
+                data-caption="Annotating a diatom chain one cell at a time in Roboflow."
+                aria-label="Enlarge the annotation screenshot">
+          <img src="images/roboflow-annotating.jpg" width="1400" height="900" alt="Roboflow annotation tool with a zoomed-in diatom chain, each cell enclosed in its own yellow labeling box." loading="lazy">
+        </button>
+        <figcaption><b>Fig. 3</b> &mdash; Annotating a chain, one cell at a time.</figcaption>
+      </figure>
+      <figure>
+        <img src="images/jcvi-campus.jpg" width="824" height="400" alt="An open-air concrete and glass corridor at the J. Craig Venter Institute at dusk, with gravel and moss landscaping below." loading="lazy">
+        <figcaption><b>Fig. 4</b> &mdash; The institute where I worked.</figcaption>
+      </figure>
+    </section>
 
-      <blockquote class="quote reveal">
+    <section id="mentor">
+      <h2>Mentor <a class="anchor" href="#mentor" aria-label="Link to this section">#</a></h2>
+      <p>
+        My mentor was Vivian. She was friendly and supportive from the start, and she knew
+        something about almost every topic I brought up, academic or not.
+      </p>
+      <p>
+        A lot of the internship was just working alongside her and talking. I shared my video game
+        obsessions with her, which she was very nice about. That is a big part of why the whole
+        thing was a good experience. She is the best professional role model I have had.
+      </p>
+      <blockquote>
         <p>&ldquo;If you know what you want to do, great, then just specialize in it. But it doesn&rsquo;t hurt to explore your options.&rdquo;</p>
         <footer>Vivian</footer>
       </blockquote>
-    </div>
-  </section>
+    </section>
 
-  <section class="section">
-    <div class="wrap">
-      <div class="intro reveal">
-        <p class="eyebrow">Details</p>
-        <h2>The particulars</h2>
-      </div>
-      <dl class="details reveal">
-        <div>
-          <dt>Institution</dt>
-          <dd>J. Craig Venter Institute</dd>
-        </div>
-        <div>
-          <dt>Year</dt>
-          <dd>2024</dd>
-        </div>
-        <div>
-          <dt>Role</dt>
-          <dd>High school intern</dd>
-        </div>
-        <div>
-          <dt>Tools</dt>
-          <dd>Roboflow, Imaging FlowCytobot</dd>
-        </div>
-      </dl>
-    </div>
-  </section>
-
-</main>
+  </main>
+</div>
 
 <footer class="footer">
   <div class="footer__inner">
-    <p>Copyright &copy; 2024 Hunter John. My high school internship at the J. Craig Venter Institute.</p>
-    <p class="footer__meta">
-      Header photograph by <a href="https://unsplash.com/@noaa" rel="noopener">NOAA</a>
-      on <a href="https://unsplash.com/" rel="noopener">Unsplash</a>.
-    </p>
+    <p>&copy; 2024 Hunter John. High school internship, J. Craig Venter Institute.</p>
+    <p>Cover photograph by <a href="https://unsplash.com/@noaa" rel="noopener">NOAA</a> on <a href="https://unsplash.com/" rel="noopener">Unsplash</a>.</p>
   </div>
 </footer>
 
@@ -759,27 +616,13 @@ td{color:var(--ink-2)}
 (() => {
   "use strict";
 
-  const nav = document.getElementById("nav");
-  const onScroll = () => nav.toggleAttribute("data-scrolled", window.scrollY > 24);
+  const bar = document.getElementById("bar");
+  const onScroll = () => bar.toggleAttribute("data-scrolled", window.scrollY > 24);
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  const reveals = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting) {
-          e.target.classList.add("is-in");
-          io.unobserve(e.target);
-        }
-      }
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
-    reveals.forEach((el) => io.observe(el));
-  } else {
-    reveals.forEach((el) => el.classList.add("is-in"));
-  }
-
-  const links = [...document.querySelectorAll('.nav__links a[href^="#"]')];
+  /* Contents highlighting */
+  const links = [...document.querySelectorAll('.toc a[href^="#"]')];
   const sections = links
     .map((a) => document.querySelector(a.getAttribute("href")))
     .filter(Boolean);
@@ -799,10 +642,11 @@ td{color:var(--ink-2)}
           a.removeAttribute("aria-current");
         }
       });
-    }, { rootMargin: "-25% 0px -60% 0px" });
+    }, { rootMargin: "-15% 0px -70% 0px" });
     sections.forEach((s) => spy.observe(s));
   }
 
+  /* Lightbox */
   const dialog = document.getElementById("lightbox");
   const dImg = document.getElementById("lightbox-img");
   const dCap = document.getElementById("lightbox-cap");
