@@ -13,7 +13,7 @@ phytoplankton — identifying and counting diatoms, and helping monitor algal bl
 | **Internship** | How I ended up at a genomics institute while still in high school |
 | **Project** | Diatoms, the IFCB imaging instrument, and building the cell counter |
 | **Results** | Version 1 vs Version 2, and why the lower score was the better model |
-| **Gallery** | IFCB captures and Roboflow annotation screens |
+| **Figures** | IFCB captures and Roboflow annotation screens |
 | **My mentor** | Three things Vivian told me |
 
 The trained model and its annotated dataset are public:
@@ -50,13 +50,21 @@ images/
 
 ## Adding content
 
-To add a gallery image, drop the file in `images/` and copy an existing `<li>` inside
-`.gallery` in `index.html`, updating the `src`, `width`, `height`, `alt`, `data-zoom`
+To add a figure, drop the file in `images/` and copy an existing `<li>` inside
+`.grid` in `index.html`, updating the `src`, `width`, `height`, `alt`, `data-zoom`
 and `data-caption`. The `width`/`height` attributes matter: without them a lazy-loaded
 image reserves no layout space.
 
-Colors, spacing, and fonts are CSS custom properties on `:root` at the top of the
-`<style>` block, so the palette can be retuned in one place.
+Colors, spacing, and type are CSS custom properties on `:root` at the top of the
+`<style>` block, so the whole thing can be retuned in one place.
+
+## Design notes
+
+One typeface (Inter), no rounded corners anywhere, and a single accent color used only
+for links. The cover is dark and full-bleed; everything below it is a light page with
+hairline rules. Sections are numbered, figures are numbered (`Fig. 1`…`Fig. 7`), and
+structured content uses the element that fits it — a `<dl>` for the method spec, a
+`<table>` for the model comparison — rather than being boxed into cards.
 
 ## Credits
 
