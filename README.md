@@ -1,8 +1,8 @@
-# Counting the Invisible Ocean
+# Diatom classification using machine learning
 
-A single-page retrospective of my 2024 high school internship at the
-**J. Craig Venter Institute (JCVI)**, where I worked on the image classification of
-phytoplankton — identifying and counting diatoms, and helping monitor algal blooms.
+A single-page write-up of a 2024 high school internship at the
+**J. Craig Venter Institute (JCVI)**: training a machine learning model to find and
+count diatoms in IFCB microscope images, as part of the lab's algal bloom monitoring.
 
 **Live site:** https://sturben.github.io/hunter-internship-website/
 
@@ -10,12 +10,12 @@ phytoplankton — identifying and counting diatoms, and helping monitor algal bl
 
 | Section | Contents |
 | --- | --- |
-| **Internship** | How I ended up at a genomics institute while still in high school |
-| **Project** | Diatoms, the IFCB imaging instrument, and building the cell counter |
-| **Results** | Version 1 vs Version 2, and why the lower score was the better model |
+| **Overview** | Abstract, plus a frontmatter table: author, institution, year, role, tools |
+| **Background** | What diatoms are, and why cell count is the measurement that matters |
+| **Method** | The IFCB instrument, the dataset table, and how the detector was annotated and trained |
+| **Results** | Version 1 vs version 2, why the lower score is the better model, limitations, data availability |
 | **Figures** | IFCB captures and Roboflow annotation screens |
-| **Details** | Institution, year, role and tooling |
-| **My mentor** | Three things Vivian told me |
+| **Acknowledgements** | Vivian (Lin) Hou, and a note on where I am headed |
 
 The trained model and its annotated dataset are public:
 [centric-diatom-counting on Roboflow Universe](https://universe.roboflow.com/allen-lab-mzqbb/centric-diatom-counting/dataset/2).
@@ -51,24 +51,31 @@ images/
 
 ## Adding content
 
-To add a figure, drop the file in `images/` and copy an existing `<li>` inside
-`.grid` in `index.html`, updating the `src`, `width`, `height`, `alt`, `data-zoom`
-and `data-caption`. The `width`/`height` attributes matter: without them a lazy-loaded
-image reserves no layout space.
+To add a figure, drop the file in `images/` and copy an existing `<figure>` from the
+`#figures` section of `index.html` (or from `.pair`, the two-up comparison grid),
+updating the `src`, `width`, `height`, `alt`, `data-zoom` and `data-caption`. The
+`width`/`height` attributes matter: without them a lazy-loaded image reserves no
+layout space.
+
+To add a section, add the `<section id="…">` and a matching entry in the `.toc`
+list — the contents rail, its numbering and the scroll-spy highlighting all derive
+from that list.
 
 Colors, spacing, and type are CSS custom properties on `:root` at the top of the
 `<style>` block, so the whole thing can be retuned in one place.
 
 ## Design notes
 
-One typeface, set in the system UI stack so it renders as SF Pro on Apple hardware
-and Inter elsewhere. Two surfaces (white and `#f5f5f7`) alternating down the page, a
-black full-bleed cover, and a single link blue. Section intros are centred, body copy
-sits in a 680px column, and separation comes from whitespace rather than rules or
+Laid out as documentation rather than as a marketing page: a sticky numbered contents
+rail beside a 44rem text column, left-aligned throughout, with headings at a reading
+scale. One typeface, set in the system UI stack so it renders as SF Pro on Apple
+hardware and Inter elsewhere, plus a monospace stack reserved for data and technical
+values. White page with `#f7f7f8` for sunk surfaces, a black full-bleed cover, and a
+single link blue. Separation comes from whitespace and hairline rules rather than
 boxes.
 
-The project's headline figures are a borderless stat row — numerals set in the text
-ink, never a brand colour — rather than a chart, since four standalone numbers do not
+The project's figures sit in key/value tables rather than a stat band or a chart —
+they are reference data to look up, not a headline, and standalone numbers do not
 need axes.
 
 ## Credits
